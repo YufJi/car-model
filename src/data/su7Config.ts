@@ -310,9 +310,9 @@ export const CAMERA_PRESETS: CameraPreset[] = [
     id: 'cockpit',
     label: '环绕座舱',
     enLabel: 'COCKPIT',
-    position: [-0.25, 1.08, 0.2],
-    target: [0.85, 0.8, -0.18],
-    fov: 52,
+    position: [-0.46, 1.14, 0.0],
+    target: [0.65, 0.88, -0.06],
+    fov: 56,
   },
 ]
 

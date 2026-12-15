@@ -77,7 +77,7 @@ export function CameraRig({
       dampingFactor={0.06}
       autoRotate={autoRotate}
       autoRotateSpeed={0.85}
-      minDistance={1.1}
+      minDistance={0.65}
       maxDistance={11}
       maxPolarAngle={Math.PI / 2 - 0.03}
       onStart={() => {

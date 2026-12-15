@@ -141,10 +141,12 @@ export class KitMaterialFactory {
   private paintMaterials = new Set<THREE.MeshPhysicalMaterial>()
   private activePaintKey = 'carBody_MT_CapriBlue'
   private activePaintFinish: PaintFinish = 'gloss'
+  private maxAnisotropy: number
   private disposed = false
 
   constructor(bundle: Su7KitBundle, gl: THREE.WebGLRenderer) {
     this.bundle = bundle
+    this.maxAnisotropy = Math.min(16, gl.capabilities.getMaxAnisotropy())
     this.ktx2Loader = new KTX2Loader()
     this.ktx2Loader.setTranscoderPath(publicAsset('basis/'))
     this.ktx2Loader.detectSupport(gl)
@@ -177,7 +179,7 @@ export class KitMaterialFactory {
             return null
           }
           tex.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace
-          tex.anisotropy = 4
+          tex.anisotropy = this.maxAnisotropy
           tex.needsUpdate = true
           return tex
         })
@@ -419,11 +421,14 @@ export class KitMaterialFactory {
         const mat = new THREE.MeshStandardMaterial({
           name: key,
           color: '#ffffff',
-          roughness: key.includes('Suede') || key.includes('Fabric') ? 0.88 : 0.65,
-          metalness: 0.05,
-          envMapIntensity: 0.55,
+          emissive: '#ffffff',
+          emissiveIntensity: 0.48,
+          roughness: key.includes('Suede') || key.includes('Fabric') ? 0.88 : 0.72,
+          metalness: 0.04,
+          envMapIntensity: 0.35,
           side: THREE.DoubleSide,
         })
+        mat.userData.isInterior = true
         this.attachStandardMaps(mat, cfg)
         return mat
       }
@@ -537,6 +542,9 @@ export class KitMaterialFactory {
       void this.loadTexture(cfg.mapKey, true, rep).then((tex) => {
         if (tex && !this.disposed) {
           mat.map = tex
+          if (mat.userData.isInterior) {
+            mat.emissiveMap = tex
+          }
           mat.needsUpdate = true
         }
       })
@@ -591,8 +599,12 @@ export class KitMaterialFactory {
     void this.loadTexture(textureKey, isColor).then((tex) => {
       if (!tex || this.disposed) return
       const target = mat as THREE.MeshStandardMaterial
-      if (slot === 'map') target.map = tex
-      else if (slot === 'aoMap') target.aoMap = tex
+      if (slot === 'map') {
+        target.map = tex
+        if (target.userData.isInterior) {
+          target.emissiveMap = tex
+        }
+      } else if (slot === 'aoMap') target.aoMap = tex
       else if (slot === 'bumpMap') {
         target.bumpMap = tex
         target.bumpScale = 0.014
