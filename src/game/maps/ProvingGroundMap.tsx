@@ -242,11 +242,11 @@ export function ProvingGroundMap({ mood }: { mood: WeatherMood }) {
 
   const startingGridSlots = useMemo(
     () => [
-      [-155, 0],
-      [-164, -4.4],
-      [-173, 4.4],
-      [-182, -4.4],
-      [-191, 4.4],
+      [-162, 0],
+      [-171, -4.4],
+      [-180, 4.4],
+      [-189, -4.4],
+      [-198, 4.4],
     ],
     [],
   )
@@ -563,7 +563,7 @@ export function ProvingGroundMap({ mood }: { mood: WeatherMood }) {
           const bx = -56 + bay * 24
           return (
             <group key={bay} position={[bx, 0, -6.55]}>
-              <mesh position={[0, 2.1, 0]}>
+              <mesh position={[0, 2.1, 0]} rotation={[0, Math.PI, 0]}>
                 <planeGeometry args={[14, 4.0]} />
                 <meshStandardMaterial
                   color="#0b1324"

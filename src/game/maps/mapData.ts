@@ -41,7 +41,7 @@ export const GAME_MAPS: GameMapMeta[] = [
     name: '赛车性能测试场',
     subtitle: 'FIA 实拍沥青赛道 · 维修区 P 房 · 砂石缓冲 · 漂移与绕桩',
     recommendedMood: 'day',
-    spawnPosition: [-155, 0.72, 0],
+    spawnPosition: [-162, 0.72, 0],
     spawnRotationY: 0,
     minimapRange: 260,
     roads: [
@@ -52,7 +52,7 @@ export const GAME_MAPS: GameMapMeta[] = [
       { points: [[-65, 72], [125, 72]], width: 14, color: '#38bdf8' },
     ],
     landmarks: [
-      { x: -155, z: 0, label: 'P1 发车格', color: '#22d3ee' },
+      { x: -162, z: 0, label: 'P1 发车格', color: '#22d3ee' },
       { x: -10, z: 34, label: '维修区 P 房', color: '#e2e8f0' },
       { x: -68, z: -68, label: '漂移广场', color: '#f97316' },
       { x: 30, z: 72, label: '锥桶绕桩', color: '#facc15' },

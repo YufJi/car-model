@@ -286,7 +286,7 @@ export function TracksideForest({ isNight }: { isNight: boolean }) {
 
   useLayoutEffect(() => {
     const dummy = new THREE.Object3D()
-    const baseFoliage = new THREE.Color(isNight ? '#0e241b' : '#254a2b')
+    const baseFoliage = new THREE.Color(isNight ? '#0d2219' : '#204227')
     const col = new THREE.Color()
 
     trees.forEach((t, i) => {
@@ -328,19 +328,19 @@ export function TracksideForest({ isNight }: { isNight: boolean }) {
   return (
     <group>
       <instancedMesh ref={trunkRef} args={[undefined, undefined, trees.length]} frustumCulled={false}>
-        <cylinderGeometry args={[0.28, 0.44, 4.4, 6]} />
+        <cylinderGeometry args={[0.24, 0.42, 4.4, 8]} />
         <meshStandardMaterial color={isNight ? '#1f1914' : '#4a3728'} roughness={0.95} />
       </instancedMesh>
       <instancedMesh ref={tier1Ref} args={[undefined, undefined, trees.length]} frustumCulled={false}>
-        <coneGeometry args={[3.4, 5.4, 7]} />
+        <coneGeometry args={[3.2, 5.4, 10]} />
         <meshStandardMaterial color="#ffffff" roughness={0.88} />
       </instancedMesh>
       <instancedMesh ref={tier2Ref} args={[undefined, undefined, trees.length]} frustumCulled={false}>
-        <coneGeometry args={[2.9, 4.8, 7]} />
+        <coneGeometry args={[2.65, 4.8, 10]} />
         <meshStandardMaterial color="#ffffff" roughness={0.88} />
       </instancedMesh>
       <instancedMesh ref={tier3Ref} args={[undefined, undefined, trees.length]} frustumCulled={false}>
-        <coneGeometry args={[2.2, 4.2, 7]} />
+        <coneGeometry args={[1.95, 4.2, 10]} />
         <meshStandardMaterial color="#ffffff" roughness={0.88} />
       </instancedMesh>
     </group>

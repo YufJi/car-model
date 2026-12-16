@@ -955,7 +955,7 @@ export function DrivingVehicle({
     >
       {/* 3-tier compound chassis + greenhouse + roof colliders (low EV battery CG, zero rollover clipping) */}
       <CuboidCollider
-        args={[2.42, 0.37, 0.94]}
+        args={[2.51, 0.37, 0.96]}
         position={[0.02, 0.57, 0]}
         mass={1860}
         friction={0.18}

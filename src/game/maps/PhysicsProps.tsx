@@ -1,4 +1,6 @@
-import { CuboidCollider, RigidBody } from '@react-three/rapier'
+import { useMemo } from 'react'
+import * as THREE from 'three'
+import { ConvexHullCollider, CuboidCollider, RigidBody } from '@react-three/rapier'
 
 export interface ConePlacement {
   x: number
@@ -71,44 +73,80 @@ export function JumpRamp({
 }) {
   const angle = Math.atan2(height, length)
   const slopeLen = Math.hypot(length, height)
-  const thickness = 0.5
+  const halfL = length / 2
+  const halfW = width / 2
+
+  // Exact 6-vertex closed 3D wedge shared 1:1 by Rapier ConvexHullCollider and visual mesh
+  const hullVertices = useMemo(
+    () =>
+      new Float32Array([
+        -halfL, 0, -halfW,
+        -halfL, 0, halfW,
+        halfL, 0, -halfW,
+        halfL, 0, halfW,
+        halfL, height, -halfW,
+        halfL, height, halfW,
+      ]),
+    [halfL, halfW, height],
+  )
+
+  const wedgeGeo = useMemo(() => {
+    // Separate non-indexed triangles per face so every face has crisp flat normals
+    const p0: [number, number, number] = [-halfL, 0, -halfW] // front-left
+    const p1: [number, number, number] = [-halfL, 0, halfW] // front-right
+    const p2: [number, number, number] = [halfL, 0, -halfW] // rear-left bottom
+    const p3: [number, number, number] = [halfL, 0, halfW] // rear-right bottom
+    const p4: [number, number, number] = [halfL, height, -halfW] // rear-left top
+    const p5: [number, number, number] = [halfL, height, halfW] // rear-right top
+    const tris = [
+      // Top sloped driving deck
+      ...p0, ...p1, ...p5,
+      ...p0, ...p5, ...p4,
+      // Vertical rear support wall (+X face)
+      ...p2, ...p4, ...p5,
+      ...p2, ...p5, ...p3,
+      // Left triangular side wall (-Z face)
+      ...p0, ...p4, ...p2,
+      // Right triangular side wall (+Z face)
+      ...p1, ...p3, ...p5,
+      // Bottom face
+      ...p0, ...p2, ...p3,
+      ...p0, ...p3, ...p1,
+    ]
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.Float32BufferAttribute(tris, 3))
+    g.computeVertexNormals()
+    return g
+  }, [halfL, halfW, height])
 
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       <RigidBody type="fixed" colliders={false}>
-        <CuboidCollider
-          args={[slopeLen / 2, thickness / 2, width / 2]}
-          position={[0, height / 2 - thickness / 2, 0]}
-          rotation={[0, 0, angle]}
+        <ConvexHullCollider
+          args={[hullVertices]}
           friction={1.1}
           restitution={0.05}
         />
       </RigidBody>
-      {/* Visible sloped deck */}
-      <mesh
-        position={[0, height / 2 - thickness / 2, 0]}
-        rotation={[0, 0, angle]}
-        castShadow
-        receiveShadow
-      >
-        <boxGeometry args={[slopeLen, thickness, width]} />
-        <meshStandardMaterial color="#1f2937" roughness={0.62} metalness={0.25} />
+      {/* Solid closed 3D wedge ramp matching ConvexHullCollider 1:1 */}
+      <mesh geometry={wedgeGeo} castShadow receiveShadow>
+        <meshStandardMaterial color="#1e293b" roughness={0.68} metalness={0.22} />
       </mesh>
       {/* Glowing side guide strips */}
       {[-1, 1].map((side) => (
         <mesh
           key={side}
-          position={[0, height / 2 + 0.03, side * (width / 2 - 0.14)]}
+          position={[0, height / 2 + 0.03, side * (halfW - 0.14)]}
           rotation={[0, 0, angle]}
         >
           <boxGeometry args={[slopeLen, 0.06, 0.18]} />
           <meshBasicMaterial color={accent} toneMapped={false} />
         </mesh>
       ))}
-      {/* Vertical rear support wall */}
-      <mesh position={[length / 2 - 0.25, height / 2, 0]} castShadow receiveShadow>
-        <boxGeometry args={[0.5, height, width]} />
-        <meshStandardMaterial color="#0f172a" roughness={0.7} metalness={0.3} />
+      {/* Rear crest warning bar */}
+      <mesh position={[halfL - 0.08, height - 0.12, 0]}>
+        <boxGeometry args={[0.18, 0.22, width - 0.1]} />
+        <meshBasicMaterial color={accent} toneMapped={false} />
       </mesh>
     </group>
   )
