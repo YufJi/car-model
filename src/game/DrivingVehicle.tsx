@@ -129,6 +129,7 @@ export function DrivingVehicle({
   const hit200Ref = useRef(false)
   const brakeStartPosRef = useRef<THREE.Vector3 | null>(null)
   const boostPrevActiveRef = useRef(false)
+  const upsideDownSecRef = useRef(0)
   const fpsAccumRef = useRef({ frames: 0, time: 0 })
 
   // Smooth camera state
@@ -291,6 +292,7 @@ export function DrivingVehicle({
     hit100Ref.current = false
     hit200Ref.current = false
     brakeStartPosRef.current = null
+    upsideDownSecRef.current = 0
     telemetryRef.current.launchState = 'ready'
     telemetryRef.current.launchElapsedSec = 0
     telemetryRef.current.driftScoreCurrent = 0
@@ -471,12 +473,37 @@ export function DrivingVehicle({
 
     // Subtle anti-roll stabilization so the SU7 stays planted on flat hairpins yet flies off ramps
     const rollSin = tmpRight.y
-    if (Math.abs(rollSin) > 0.14 && tmpUp.y > 0.2) {
+    if (Math.abs(rollSin) > 0.08 && tmpUp.y > 0.25) {
       const restore = -rollSin * curSusp.antiRollTorque * dt
       body.applyTorqueImpulse(
         { x: tmpFwd.x * restore, y: tmpFwd.y * restore, z: tmpFwd.z * restore },
         true,
       )
+    }
+
+    // Auto-right the car smoothly in place if stuck flipped / rolled over after coming to a rest
+    if (tmpUp.y < 0.25 && speedMs < 2.2) {
+      upsideDownSecRef.current += dt
+      if (upsideDownSecRef.current >= 1.6) {
+        upsideDownSecRef.current = 0
+        const flatHeading = Math.atan2(-tmpFwd.z, tmpFwd.x)
+        const uprightQ = new THREE.Quaternion().setFromAxisAngle(
+          new THREE.Vector3(0, 1, 0),
+          flatHeading,
+        )
+        body.setTranslation({ x: pos.x, y: Math.max(0.45, pos.y - 0.85), z: pos.z }, true)
+        body.setRotation(
+          { x: uprightQ.x, y: uprightQ.y, z: uprightQ.z, w: uprightQ.w },
+          true,
+        )
+        body.setLinvel({ x: 0, y: 0, z: 0 }, true)
+        body.setAngvel({ x: 0, y: 0, z: 0 }, true)
+        tel.bannerText = '车辆已自动扶正'
+        tel.bannerSub = '保持低重心行驶 · 可按 R 随时回到起点'
+        tel.bannerUntilMs = performance.now() + 2600
+      }
+    } else {
+      upsideDownSecRef.current = 0
     }
     // Extra yaw damping when not drifting for razor-sharp high-speed stability
     if (!handbraking && Math.abs(av.y) > 0.02 && steerInput === 0) {
@@ -926,13 +953,27 @@ export function DrivingVehicle({
         }
       }}
     >
-      {/* Low-CG aerodynamic chassis collider */}
+      {/* 3-tier compound chassis + greenhouse + roof colliders (low EV battery CG, zero rollover clipping) */}
       <CuboidCollider
-        args={[2.32, 0.38, 0.9]}
-        position={[0, 0.56, 0]}
-        mass={1950}
-        friction={0.05}
-        restitution={0.18}
+        args={[2.42, 0.37, 0.94]}
+        position={[0.02, 0.57, 0]}
+        mass={1860}
+        friction={0.18}
+        restitution={0.12}
+      />
+      <CuboidCollider
+        args={[1.38, 0.21, 0.77]}
+        position={[-0.42, 1.13, 0]}
+        mass={55}
+        friction={0.25}
+        restitution={0.08}
+      />
+      <CuboidCollider
+        args={[0.78, 0.08, 0.64]}
+        position={[-0.56, 1.4, 0]}
+        mass={35}
+        friction={0.32}
+        restitution={0.06}
       />
 
       <group ref={chassisVisualRef}>
