@@ -7,10 +7,14 @@ import { SU7PanoramaViewer } from './components/SU7PanoramaViewer'
 import { ShowroomStage } from './components/ShowroomStage'
 import { CameraRig } from './components/CameraRig'
 import { PerformanceHud } from './components/PerformanceHud'
+import { DrivingSimulator } from './game/DrivingSimulator'
 import { SU7_HOTSPOTS, type HotspotItem } from './data/su7Config'
 import { DEFAULT_CAR_STATE, type CarViewerState } from './types/car'
 
+type AppMode = 'game' | 'showroom'
+
 export default function App() {
+  const [appMode, setAppMode] = useState<AppMode>('game')
   const [state, setState] = useState<CarViewerState>(DEFAULT_CAR_STATE)
   const [modelInfo, setModelInfo] = useState<{ name: string; meshCount: number } | null>(null)
   const [interiorInfo, setInteriorInfo] = useState<InteriorModelInfo | null>(null)
@@ -90,6 +94,16 @@ export default function App() {
     link.href = dataUrl
     link.click()
   }, [isPanoCockpit, state.interiorThemeId, state.panoSeatId, state.paintId])
+
+  if (appMode === 'game') {
+    return (
+      <DrivingSimulator
+        carState={state}
+        onPatchCar={handlePatch}
+        onOpenShowroom={() => setAppMode('showroom')}
+      />
+    )
+  }
 
   return (
     <div
@@ -199,6 +213,7 @@ export default function App() {
         onUploadModel={handleUploadModel}
         onResetModel={handleResetModel}
         onCaptureSnapshot={handleCaptureSnapshot}
+        onOpenDriving={() => setAppMode('game')}
         modelInfo={modelInfo}
         interiorInfo={interiorInfo}
         modelError={modelError}

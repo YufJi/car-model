@@ -4,15 +4,35 @@ import type { Su7KitBundle, WheelAttributeTransform } from './types'
 import type { PaintFinish } from '../types/car'
 import { KitMaterialFactory } from './materialFactory'
 
+export interface WheelCornerDynamics {
+  suspensionOffsetY: number
+  steerRad: number
+  spinRad: number
+}
+
+export interface FourWheelDynamics {
+  fl: WheelCornerDynamics
+  fr: WheelCornerDynamics
+  rl: WheelCornerDynamics
+  rr: WheelCornerDynamics
+}
+
+interface MountedWheelCorner {
+  steerPivot: THREE.Group
+  spinGroup: THREE.Group
+  meshNode: THREE.Object3D
+  baseZ: number
+}
+
 interface MountedAxlePair {
   group: THREE.Group
   frontAxle: THREE.Group
   backAxle: THREE.Group
   corners: {
-    _Left_Front?: THREE.Object3D
-    _Right_Front?: THREE.Object3D
-    _Left_Back?: THREE.Object3D
-    _Right_Back?: THREE.Object3D
+    _Left_Front?: MountedWheelCorner
+    _Right_Front?: MountedWheelCorner
+    _Left_Back?: MountedWheelCorner
+    _Right_Back?: MountedWheelCorner
   }
 }
 
@@ -47,6 +67,12 @@ export class Su7KitAssembler {
   private activeRimGroupKey = ''
   private activeFrontTyreKey = ''
   private activeRearTyreKey = ''
+  private internalGroup: THREE.Object3D | null = null
+  private groundShadowNode: THREE.Object3D | null = null
+  private hideInteriorForPerf = false
+  private hideGroundShadow = false
+  private steeringWheelPivot: THREE.Group | null = null
+  private steeringWheelAxis = new THREE.Vector3(-0.9227, -0.3855, 0).normalize()
 
   constructor(gltf: GLTF, bundle: Su7KitBundle, gl: THREE.WebGLRenderer) {
     this.bundle = bundle
@@ -138,6 +164,16 @@ export class Su7KitAssembler {
     const shadowNode = this.scene.getObjectByName('shadow')
     if (shadowNode) {
       shadowNode.position.y += 0.005
+      this.groundShadowNode = shadowNode
+    }
+    this.internalGroup = this.scene.getObjectByName('internal') ?? null
+    if (this.internalGroup) {
+      this.internalGroup.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) {
+          obj.castShadow = false
+        }
+      })
+      this.setupSteeringWheelPivot()
     }
 
     // 2. Mount all 6 wheel rim groups & 3 tire groups into wheelsGroup
@@ -186,6 +222,107 @@ export class Su7KitAssembler {
     this.mixer.update(0)
   }
 
+  private setupSteeringWheelPivot(): void {
+    if (!this.internalGroup) return
+    const rotatingNames = [
+      'carInternal_SteeringWheel_1',
+      'carInternal_SteeringWheel_2',
+      'carInternal_SteeringWheel_Bottom_Button_1',
+      'carInternal_SteeringWheel_Bottom_Button_2',
+    ]
+    const rotatingNodes = rotatingNames
+      .map((name) => this.internalGroup?.getObjectByName(name) ?? null)
+      .filter((n): n is THREE.Object3D => n !== null)
+    if (rotatingNodes.length === 0) return
+
+    // Derive the exact D-shaped steering wheel shaft center & column tilt axis from rim vertices
+    const rimNode =
+      this.internalGroup.getObjectByName('carInternal_SteeringWheel_1') ??
+      this.internalGroup.getObjectByName('carInternal_SteeringWheel_2') ??
+      rotatingNodes[0]
+
+    const pivotCenter = new THREE.Vector3(-0.396, 0.918, 0.385)
+    const columnAxis = new THREE.Vector3(-0.9227, -0.3855, 0).normalize()
+
+    if (rimNode) {
+      let minZ = Infinity
+      let maxZ = -Infinity
+      let maxY = -Infinity
+      const verts: Array<[number, number, number]> = []
+
+      rimNode.traverse((obj) => {
+        if (!(obj instanceof THREE.Mesh)) return
+        const posAttr = obj.geometry.getAttribute('position')
+        if (!posAttr) return
+        for (let i = 0; i < posAttr.count; i++) {
+          const x = posAttr.getX(i)
+          const y = posAttr.getY(i)
+          const z = posAttr.getZ(i)
+          verts.push([x, y, z])
+          if (z < minZ) minZ = z
+          if (z > maxZ) maxZ = z
+          if (y > maxY) maxY = y
+        }
+      })
+
+      if (verts.length > 0 && Number.isFinite(minZ) && Number.isFinite(maxZ)) {
+        const tol = 0.004
+        let lx = 0, ly = 0, lz = 0, lc = 0
+        let rx = 0, ry = 0, rz = 0, rc = 0
+        let tx = 0, ty = 0, tz = 0, tc = 0
+        for (let i = 0; i < verts.length; i++) {
+          const [x, y, z] = verts[i]
+          if (z >= maxZ - tol) {
+            lx += x; ly += y; lz += z; lc++
+          }
+          if (z <= minZ + tol) {
+            rx += x; ry += y; rz += z; rc++
+          }
+          if (y >= maxY - tol) {
+            tx += x; ty += y; tz += z; tc++
+          }
+        }
+        if (lc > 0 && rc > 0) {
+          pivotCenter.set(
+            (lx / lc + rx / rc) * 0.5,
+            (ly / lc + ry / rc) * 0.5,
+            (lz / lc + rz / rc) * 0.5,
+          )
+          if (tc > 0) {
+            const upInPlane = new THREE.Vector3(
+              tx / tc - pivotCenter.x,
+              ty / tc - pivotCenter.y,
+              0,
+            )
+            if (upInPlane.lengthSq() > 1e-5) {
+              upInPlane.normalize()
+              columnAxis.set(0, 0, 1).cross(upInPlane).normalize()
+            }
+          }
+        }
+      }
+    }
+
+    const pivot = new THREE.Group()
+    pivot.name = 'SU7_SteeringWheelPivot'
+    pivot.position.copy(pivotCenter)
+    this.internalGroup.add(pivot)
+
+    for (const node of rotatingNodes) {
+      node.position.sub(pivotCenter)
+      pivot.add(node)
+    }
+
+    this.steeringWheelPivot = pivot
+    this.steeringWheelAxis.copy(columnAxis)
+  }
+
+  public setSteeringWheelAngle(frontWheelSteerRad: number): void {
+    if (!this.steeringWheelPivot) return
+    const wheelTurnRad = THREE.MathUtils.clamp(-frontWheelSteerRad * 7.2, -3.4, 3.4)
+    this.steeringWheelPivot.quaternion.setFromAxisAngle(this.steeringWheelAxis, wheelTurnRad)
+  }
+
   private mountWheelRims(): void {
     const list = this.bundle.defaultParams.carWheelParams.carWheelList
     const wheelHost = this.scene.getObjectByName('carWheel_su7')
@@ -203,37 +340,67 @@ export class Su7KitAssembler {
       group.add(frontAxle, backAxle)
 
       const corners: MountedAxlePair['corners'] = {}
+      const buildCorner = (
+        meshNode: THREE.Object3D,
+        cornerName: string,
+        posZ: number,
+        scaleX: number,
+        scaleZ: number,
+        parentAxle: THREE.Group,
+      ): MountedWheelCorner => {
+        const steerPivot = new THREE.Group()
+        steerPivot.name = `${cornerName}_Steer`
+        steerPivot.position.set(0, 0, posZ)
+        const spinGroup = new THREE.Group()
+        spinGroup.name = `${cornerName}_Spin`
+        meshNode.name = cornerName
+        meshNode.position.set(0, 0, 0)
+        meshNode.scale.set(scaleX, 1, scaleZ)
+        spinGroup.add(meshNode)
+        steerPivot.add(spinGroup)
+        parentAxle.add(steerPivot)
+        return { steerPivot, spinGroup, meshNode, baseZ: posZ }
+      }
 
-      // Front Left & Right
-      const lf = proto
-      lf.name = `${entry.name}_Left_Front`
-      lf.position.set(0, 0, entry.LeftFront.position[2])
-      lf.scale.set(1, 1, entry.LeftFront.width)
-      frontAxle.add(lf)
-      corners._Left_Front = lf
+      // Front Left & Right (clone from unmodified proto before moving proto)
+      const rfNode = proto.clone(true)
+      const lbNode = proto.clone(true)
+      const rbNode = proto.clone(true)
 
-      const rf = lf.clone(true)
-      rf.name = `${entry.name}_Right_Front`
-      rf.position.set(0, 0, -entry.LeftFront.position[2])
-      rf.scale.set(-1, 1, -entry.LeftFront.width)
-      frontAxle.add(rf)
-      corners._Right_Front = rf
+      corners._Left_Front = buildCorner(
+        proto,
+        `${entry.name}_Left_Front`,
+        entry.LeftFront.position[2],
+        1,
+        entry.LeftFront.width,
+        frontAxle,
+      )
+      corners._Right_Front = buildCorner(
+        rfNode,
+        `${entry.name}_Right_Front`,
+        -entry.LeftFront.position[2],
+        -1,
+        -entry.LeftFront.width,
+        frontAxle,
+      )
       frontAxle.position.set(entry.LeftFront.position[0], entry.LeftFront.position[1], 0)
 
-      // Rear Left & Right
-      const lb = lf.clone(true)
-      lb.name = `${entry.name}_Left_Back`
-      lb.position.set(0, 0, entry.LeftBcak.position[2])
-      lb.scale.set(1, 1, entry.LeftBcak.width)
-      backAxle.add(lb)
-      corners._Left_Back = lb
-
-      const rb = lf.clone(true)
-      rb.name = `${entry.name}_Right_Back`
-      rb.position.set(0, 0, -entry.LeftBcak.position[2])
-      rb.scale.set(-1, 1, -entry.LeftBcak.width)
-      backAxle.add(rb)
-      corners._Right_Back = rb
+      corners._Left_Back = buildCorner(
+        lbNode,
+        `${entry.name}_Left_Back`,
+        entry.LeftBcak.position[2],
+        1,
+        entry.LeftBcak.width,
+        backAxle,
+      )
+      corners._Right_Back = buildCorner(
+        rbNode,
+        `${entry.name}_Right_Back`,
+        -entry.LeftBcak.position[2],
+        -1,
+        -entry.LeftBcak.width,
+        backAxle,
+      )
       backAxle.position.set(entry.LeftBcak.position[0], entry.LeftBcak.position[1], 0)
 
       group.visible = false
@@ -273,39 +440,72 @@ export class Su7KitAssembler {
       group.add(frontAxle, backAxle)
 
       const corners: MountedAxlePair['corners'] = {}
+      const buildCorner = (
+        meshNode: THREE.Object3D,
+        cornerName: string,
+        posZ: number,
+        scaleX: number,
+        scaleZ: number,
+        mat: THREE.Material,
+        parentAxle: THREE.Group,
+      ): MountedWheelCorner => {
+        const steerPivot = new THREE.Group()
+        steerPivot.name = `${cornerName}_Steer`
+        steerPivot.position.set(0, 0, posZ)
+        const spinGroup = new THREE.Group()
+        spinGroup.name = `${cornerName}_Spin`
+        meshNode.name = cornerName
+        meshNode.position.set(0, 0, 0)
+        meshNode.scale.set(scaleX, 1, scaleZ)
+        assignMat(meshNode, mat)
+        spinGroup.add(meshNode)
+        steerPivot.add(spinGroup)
+        parentAxle.add(steerPivot)
+        return { steerPivot, spinGroup, meshNode, baseZ: posZ }
+      }
 
-      const lf = proto
-      lf.name = `${entry.name}_Left_Front`
-      lf.position.set(0, 0, entry.LeftFront.position[2])
-      lf.scale.set(1, 1, entry.LeftFront.width)
-      assignMat(lf, frontMat)
-      frontAxle.add(lf)
-      corners._Left_Front = lf
+      const rfNode = proto.clone(true)
+      const lbNode = proto.clone(true)
+      const rbNode = proto.clone(true)
 
-      const rf = lf.clone(true)
-      rf.name = `${entry.name}_Right_Front`
-      rf.position.set(0, 0, -entry.LeftFront.position[2])
-      rf.scale.set(-1, 1, -entry.LeftFront.width)
-      assignMat(rf, frontMat)
-      frontAxle.add(rf)
-      corners._Right_Front = rf
+      corners._Left_Front = buildCorner(
+        proto,
+        `${entry.name}_Left_Front`,
+        entry.LeftFront.position[2],
+        1,
+        entry.LeftFront.width,
+        frontMat,
+        frontAxle,
+      )
+      corners._Right_Front = buildCorner(
+        rfNode,
+        `${entry.name}_Right_Front`,
+        -entry.LeftFront.position[2],
+        -1,
+        -entry.LeftFront.width,
+        frontMat,
+        frontAxle,
+      )
       frontAxle.position.set(entry.LeftFront.position[0], entry.LeftFront.position[1], 0)
 
-      const lb = lf.clone(true)
-      lb.name = `${entry.name}_Left_Back`
-      lb.position.set(0, 0, entry.LeftBcak.position[2])
-      lb.scale.set(1, 1, entry.LeftBcak.width)
-      assignMat(lb, backMat)
-      backAxle.add(lb)
-      corners._Left_Back = lb
-
-      const rb = lf.clone(true)
-      rb.name = `${entry.name}_Right_Back`
-      rb.position.set(0, 0, -entry.LeftBcak.position[2])
-      rb.scale.set(-1, 1, -entry.LeftBcak.width)
-      assignMat(rb, backMat)
-      backAxle.add(rb)
-      corners._Right_Back = rb
+      corners._Left_Back = buildCorner(
+        lbNode,
+        `${entry.name}_Left_Back`,
+        entry.LeftBcak.position[2],
+        1,
+        entry.LeftBcak.width,
+        backMat,
+        backAxle,
+      )
+      corners._Right_Back = buildCorner(
+        rbNode,
+        `${entry.name}_Right_Back`,
+        -entry.LeftBcak.position[2],
+        -1,
+        -entry.LeftBcak.width,
+        backMat,
+        backAxle,
+      )
       backAxle.position.set(entry.LeftBcak.position[0], entry.LeftBcak.position[1], 0)
 
       frontAxle.visible = false
@@ -419,6 +619,12 @@ export class Su7KitAssembler {
 
     // Re-apply finish in case newly created paint materials were added
     this.factory.setActivePaint(paintMaterialKey, paintFinish)
+    if (this.internalGroup && this.hideInteriorForPerf) {
+      this.internalGroup.visible = false
+    }
+    if (this.groundShadowNode && this.hideGroundShadow) {
+      this.groundShadowNode.visible = false
+    }
   }
 
   private setNodesVisibility(name: string, visible: boolean): void {
@@ -452,8 +658,11 @@ export class Su7KitAssembler {
       const spec = attrs[cornerKey]
       const node = pair.corners[cornerKey]
       if (!spec || !node) continue
-      if (spec.position) node.position.set(...spec.position)
-      if (spec.scale) node.scale.set(...spec.scale)
+      if (spec.position) {
+        node.steerPivot.position.set(spec.position[0], spec.position[1], spec.position[2])
+        node.baseZ = spec.position[2]
+      }
+      if (spec.scale) node.meshNode.scale.set(...spec.scale)
     }
   }
 
@@ -490,19 +699,60 @@ export class Su7KitAssembler {
   }
 
   public setWheelSpinAngle(angleRad: number): void {
-    // In GLB local space (front is -X, car root rotated 180 deg around Y),
-    // forward rolling is positive rotation around local Z!
+    this.setWheelDynamics({
+      fl: { suspensionOffsetY: 0, steerRad: 0, spinRad: angleRad },
+      fr: { suspensionOffsetY: 0, steerRad: 0, spinRad: angleRad },
+      rl: { suspensionOffsetY: 0, steerRad: 0, spinRad: angleRad },
+      rr: { suspensionOffsetY: 0, steerRad: 0, spinRad: angleRad },
+    })
+  }
+
+  public setWheelDynamics(dynamics: FourWheelDynamics): void {
+    const applyCorner = (
+      corner: MountedWheelCorner | undefined,
+      d: WheelCornerDynamics,
+      isFront: boolean,
+    ) => {
+      if (!corner) return
+      corner.steerPivot.position.y = d.suspensionOffsetY
+      corner.steerPivot.rotation.y = isFront ? d.steerRad : 0
+      corner.spinGroup.rotation.z = d.spinRad
+    }
+
     const rim = this.wheelRimGroups.get(this.activeRimGroupKey)
     if (rim) {
-      rim.frontAxle.rotation.z = angleRad
-      rim.backAxle.rotation.z = angleRad
+      applyCorner(rim.corners._Left_Front, dynamics.fl, true)
+      applyCorner(rim.corners._Right_Front, dynamics.fr, true)
+      applyCorner(rim.corners._Left_Back, dynamics.rl, false)
+      applyCorner(rim.corners._Right_Back, dynamics.rr, false)
     }
     const frontTyre = this.tyreGroups.get(this.activeFrontTyreKey)
-    if (frontTyre) frontTyre.frontAxle.rotation.z = angleRad
+    if (frontTyre) {
+      applyCorner(frontTyre.corners._Left_Front, dynamics.fl, true)
+      applyCorner(frontTyre.corners._Right_Front, dynamics.fr, true)
+    }
     const rearTyre = this.tyreGroups.get(this.activeRearTyreKey)
-    if (rearTyre) rearTyre.backAxle.rotation.z = angleRad
-    if (this.brakeDiscFront) this.brakeDiscFront.rotation.z = angleRad
-    if (this.brakeDiscBack) this.brakeDiscBack.rotation.z = angleRad
+    if (rearTyre) {
+      applyCorner(rearTyre.corners._Left_Back, dynamics.rl, false)
+      applyCorner(rearTyre.corners._Right_Back, dynamics.rr, false)
+    }
+    if (this.brakeDiscFront) {
+      this.brakeDiscFront.rotation.z = (dynamics.fl.spinRad + dynamics.fr.spinRad) * 0.5
+    }
+    if (this.brakeDiscBack) {
+      this.brakeDiscBack.rotation.z = (dynamics.rl.spinRad + dynamics.rr.spinRad) * 0.5
+    }
+  }
+
+  public setDrivingPerformanceMode(hideInterior: boolean, hideGroundShadow: boolean): void {
+    this.hideInteriorForPerf = hideInterior
+    this.hideGroundShadow = hideGroundShadow
+    if (this.internalGroup) {
+      this.internalGroup.visible = !hideInterior
+    }
+    if (this.groundShadowNode) {
+      this.groundShadowNode.visible = !hideGroundShadow
+    }
   }
 
   public dispose(): void {
