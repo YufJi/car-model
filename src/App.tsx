@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { Canvas } from '@react-three/fiber'
 import { SU7Model } from './components/SU7Model'
+import { SU7InteriorModel, type InteriorModelInfo } from './components/SU7InteriorModel'
+import { SU7PanoramaViewer } from './components/SU7PanoramaViewer'
 import { ShowroomStage } from './components/ShowroomStage'
 import { CameraRig } from './components/CameraRig'
 import { PerformanceHud } from './components/PerformanceHud'
@@ -11,9 +13,11 @@ import { DEFAULT_CAR_STATE, type CarViewerState } from './types/car'
 export default function App() {
   const [state, setState] = useState<CarViewerState>(DEFAULT_CAR_STATE)
   const [modelInfo, setModelInfo] = useState<{ name: string; meshCount: number } | null>(null)
+  const [interiorInfo, setInteriorInfo] = useState<InteriorModelInfo | null>(null)
   const [modelError, setModelError] = useState<string | null>(null)
   const [dragActive, setDragActive] = useState(false)
   const glCanvasRef = useRef<HTMLCanvasElement | null>(null)
+  const panoCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const objectUrlRef = useRef<string | null>(null)
 
   const handlePatch = useCallback((patch: Partial<CarViewerState>) => {
@@ -56,16 +60,6 @@ export default function App() {
     }))
   }, [])
 
-  const handleCaptureSnapshot = useCallback(() => {
-    const canvas = glCanvasRef.current
-    if (!canvas) return
-    const dataUrl = canvas.toDataURL('image/png')
-    const link = document.createElement('a')
-    link.download = `xiaomi-su7-${state.paintId}-${Date.now()}.png`
-    link.href = dataUrl
-    link.click()
-  }, [state.paintId])
-
   useEffect(() => {
     return () => {
       if (objectUrlRef.current) {
@@ -76,6 +70,26 @@ export default function App() {
 
   const activeHotspot =
     SU7_HOTSPOTS.find((h) => h.id === state.activeHotspotId) ?? null
+  const isPanoCockpit =
+    state.cameraPreset === 'cockpit' &&
+    state.cockpitMode === 'pano' &&
+    !state.customModelUrl
+  const isIsolatedCockpit =
+    state.cameraPreset === 'cockpit' &&
+    state.cockpitMode === 'isolated' &&
+    !state.customModelUrl
+
+  const handleCaptureSnapshot = useCallback(() => {
+    const canvas = isPanoCockpit ? panoCanvasRef.current : glCanvasRef.current
+    if (!canvas) return
+    const dataUrl = canvas.toDataURL('image/png')
+    const link = document.createElement('a')
+    link.download = isPanoCockpit
+      ? `xiaomi-su7-interior-${state.interiorThemeId}-${state.panoSeatId}-${Date.now()}.png`
+      : `xiaomi-su7-${state.paintId}-${Date.now()}.png`
+    link.href = dataUrl
+    link.click()
+  }, [isPanoCockpit, state.interiorThemeId, state.panoSeatId, state.paintId])
 
   return (
     <div
@@ -102,6 +116,7 @@ export default function App() {
       <Canvas
         shadows
         dpr={[1, 2]}
+        frameloop={isPanoCockpit ? 'never' : 'always'}
         camera={{ position: [6.45, 2.02, 5.95], fov: 37, near: 0.1, far: 100 }}
         gl={{
           antialias: true,
@@ -123,6 +138,7 @@ export default function App() {
         />
         <SU7Model
           state={state}
+          hidden={isIsolatedCockpit}
           onSelectHotspot={handleSelectHotspot}
           onModelLoaded={(info) => {
             setModelInfo(info)
@@ -130,13 +146,51 @@ export default function App() {
           }}
           onModelError={(err) => setModelError(err)}
         />
+        {isIsolatedCockpit && (
+          <SU7InteriorModel
+            state={state}
+            onLoaded={(info) => {
+              setInteriorInfo(info)
+              setModelError(null)
+            }}
+            onError={(err) => setModelError(err)}
+          />
+        )}
         <CameraRig
           presetId={state.cameraPreset}
           cameraTrigger={state.cameraTrigger}
+          cockpitViewId={state.cockpitViewId}
+          cockpitIsolated={isIsolatedCockpit}
           activeHotspot={activeHotspot}
           autoRotate={state.autoRotate}
         />
       </Canvas>
+
+      {isPanoCockpit && (
+        <div className="fixed inset-0 z-20 bg-[#090d14]">
+          <Canvas
+            dpr={[1, 2]}
+            camera={{ position: [0, 0, 0], fov: state.panoFov, near: 0.1, far: 200 }}
+            gl={{
+              antialias: true,
+              preserveDrawingBuffer: true,
+              toneMapping: THREE.NoToneMapping,
+            }}
+            onCreated={({ gl }) => {
+              panoCanvasRef.current = gl.domElement
+            }}
+          >
+            <SU7PanoramaViewer
+              interiorThemeId={state.interiorThemeId}
+              seatId={state.panoSeatId}
+              targetFov={state.panoFov}
+              resetTrigger={state.panoResetTrigger}
+              autoRotate={state.autoRotate}
+              onFovChange={(fov) => handlePatch({ panoFov: fov })}
+            />
+          </Canvas>
+        </div>
+      )}
 
       <PerformanceHud
         state={state}
@@ -146,6 +200,7 @@ export default function App() {
         onResetModel={handleResetModel}
         onCaptureSnapshot={handleCaptureSnapshot}
         modelInfo={modelInfo}
+        interiorInfo={interiorInfo}
         modelError={modelError}
       />
 

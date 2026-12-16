@@ -128,7 +128,10 @@ export class Su7KitAssembler {
         node.name.includes('floorLamp') ||
         ALWAYS_HIDDEN_NODES.has(node.name)
       node.castShadow = !isGlassOrShadow
-      node.receiveShadow = !node.name.includes('Caliper') && !node.name.includes('floorLamp')
+      node.receiveShadow =
+        !node.name.includes('Caliper') &&
+        !node.name.includes('floorLamp') &&
+        !node.name.includes('carInternal_')
     })
 
     // Ensure shadow plane sits cleanly right above showroom floor without z-fighting
@@ -430,7 +433,6 @@ export class Su7KitAssembler {
   private assignMaterialByModelName(modelName: string, material: THREE.Material): void {
     for (const mesh of this.allMeshes) {
       if (!mesh.name) continue
-      if (modelName === 'carInternal_Frame' && mesh.name.includes('Speaker')) continue
       if (mesh.name.includes(modelName)) {
         mesh.material = material
       }

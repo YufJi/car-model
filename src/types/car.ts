@@ -1,4 +1,10 @@
-import type { CameraPresetId, EnvironmentId } from '../data/su7Config'
+import type {
+  CameraPresetId,
+  CockpitMode,
+  CockpitViewId,
+  EnvironmentId,
+  PanoSeatId,
+} from '../data/su7Config'
 import type { GradeSlug } from '../kit/types'
 
 export type PaintFinish = 'gloss' | 'satin' | 'carbon'
@@ -35,6 +41,13 @@ export interface CarViewerState {
   environmentId: EnvironmentId
   cameraPreset: CameraPresetId
   cameraTrigger: number
+  cockpitMode: CockpitMode
+  panoSeatId: PanoSeatId
+  panoFov: number
+  panoResetTrigger: number
+  cockpitViewId: CockpitViewId
+  cockpitHideRoof: boolean
+  cockpitHideDoors: boolean
   autoRotate: boolean
   headlightsOn: boolean
   taillightsOn: boolean
@@ -75,6 +88,13 @@ export const DEFAULT_CAR_STATE: CarViewerState = {
   environmentId: 'track-dark',
   cameraPreset: 'hero',
   cameraTrigger: 0,
+  cockpitMode: 'pano',
+  panoSeatId: 'driver',
+  panoFov: 66,
+  panoResetTrigger: 0,
+  cockpitViewId: 'overview',
+  cockpitHideRoof: true,
+  cockpitHideDoors: false,
   autoRotate: false,
   headlightsOn: true,
   taillightsOn: true,

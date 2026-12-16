@@ -3,11 +3,19 @@ import * as THREE from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
-import { CAMERA_PRESETS, type CameraPresetId, type HotspotItem } from '../data/su7Config'
+import {
+  CAMERA_PRESETS,
+  COCKPIT_VIEWS,
+  type CameraPresetId,
+  type CockpitViewId,
+  type HotspotItem,
+} from '../data/su7Config'
 
 interface CameraRigProps {
   presetId: CameraPresetId
   cameraTrigger: number
+  cockpitViewId: CockpitViewId
+  cockpitIsolated: boolean
   activeHotspot: HotspotItem | null
   autoRotate: boolean
 }
@@ -15,6 +23,8 @@ interface CameraRigProps {
 export function CameraRig({
   presetId,
   cameraTrigger,
+  cockpitViewId,
+  cockpitIsolated,
   activeHotspot,
   autoRotate,
 }: CameraRigProps) {
@@ -26,14 +36,33 @@ export function CameraRig({
   const desiredFov = useRef(37)
   const isAnimating = useRef(true)
 
-  // Move to preset when presetId or cameraTrigger changes
+  // Move to preset (or dedicated interior sub-viewpoint) when camera state changes
   useEffect(() => {
-    const preset = CAMERA_PRESETS.find((p) => p.id === presetId) ?? CAMERA_PRESETS[0]
-    desiredPos.current.set(...preset.position)
-    desiredTarget.current.set(...preset.target)
-    desiredFov.current = preset.fov ?? 38
+    if (presetId === 'cockpit' && cockpitIsolated) {
+      const view = COCKPIT_VIEWS.find((v) => v.id === cockpitViewId) ?? COCKPIT_VIEWS[0]
+      desiredPos.current.set(...view.position)
+      desiredTarget.current.set(...view.target)
+      desiredFov.current = view.fov
+    } else {
+      const preset = CAMERA_PRESETS.find((p) => p.id === presetId) ?? CAMERA_PRESETS[0]
+      desiredPos.current.set(...preset.position)
+      desiredTarget.current.set(...preset.target)
+      desiredFov.current = preset.fov ?? 38
+    }
+    // If returning from 4K panorama mode (camera parked at origin), snap cleanly to avoid flying through the car shell
+    if (camera.position.lengthSq() < 0.01) {
+      camera.position.copy(desiredPos.current)
+      if (controlsRef.current) {
+        controlsRef.current.target.copy(desiredTarget.current)
+        controlsRef.current.update()
+      }
+      if (camera instanceof THREE.PerspectiveCamera) {
+        camera.fov = desiredFov.current
+        camera.updateProjectionMatrix()
+      }
+    }
     isAnimating.current = true
-  }, [presetId, cameraTrigger])
+  }, [presetId, cameraTrigger, cockpitViewId, cockpitIsolated, camera])
 
   // Move to hotspot when selected
   useEffect(() => {
@@ -69,6 +98,8 @@ export function CameraRig({
     controls.update()
   })
 
+  const inIsolatedCockpit = presetId === 'cockpit' && cockpitIsolated
+
   return (
     <OrbitControls
       ref={controlsRef}
@@ -77,9 +108,9 @@ export function CameraRig({
       dampingFactor={0.06}
       autoRotate={autoRotate}
       autoRotateSpeed={0.85}
-      minDistance={0.65}
-      maxDistance={11}
-      maxPolarAngle={Math.PI / 2 - 0.03}
+      minDistance={inIsolatedCockpit ? 0.35 : 0.65}
+      maxDistance={inIsolatedCockpit ? 5.8 : 11}
+      maxPolarAngle={inIsolatedCockpit ? Math.PI * 0.68 : Math.PI / 2 - 0.03}
       onStart={() => {
         // Immediately yield control when user grabs the viewport
         isAnimating.current = false

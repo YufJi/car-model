@@ -1,0 +1,2363 @@
+{
+  "generatedAt": "2026-12-16T05:28:41.891Z",
+  "source": {
+    "pageUrl": "https://www.xiaomiev.com/configurator/select?goodsId=900010301&itemId=500023067&ssuId=600046406&type=3d",
+    "goodsId": "900010301",
+    "itemId": "500023067",
+    "ssuId": "600046406",
+    "bundleVersion": "26_0_06",
+    "extraction": "live configurator scene → runtime style resolution → GLTFExporter → Draco",
+    "threeVersion": "0.169.0"
+  },
+  "scope": {
+    "grade": {
+      "slug": "standard",
+      "name": "SU7",
+      "ssuId": "600046406"
+    },
+    "themes": [
+      "17",
+      "26",
+      "08",
+      "04"
+    ],
+    "equipment": [
+      "base",
+      "tech",
+      "audio25",
+      "tech-audio25"
+    ],
+    "includeTrunk": false,
+    "cabinOnly": true,
+    "notes": [
+      "Cabin export excludes exterior body/glass/wheels and front trunk / luggage compartment liners.",
+      "Interior textures are embedded as PNG; geometry is Draco-compressed when optimization is enabled.",
+      "Equipment presets apply the current runtime style groups. They are style presets, not a substitute for the option-tree mutex checks.",
+      "Known bundle gap: four carInternal_DriverSeatFront_MT_* texture references have no corresponding files or geometry."
+    ]
+  },
+  "count": 16,
+  "failures": 0,
+  "files": [
+    {
+      "file": "interior/models/standard/su7-interior-standard-pottery-beige-base.glb",
+      "fileName": "su7-interior-standard-pottery-beige-base.glb",
+      "grade": {
+        "slug": "standard",
+        "name": "SU7",
+        "ssuId": "600046406"
+      },
+      "theme": {
+        "code": "17",
+        "slug": "pottery-beige",
+        "name": "砂陶米",
+        "suffix": "_Pottery_MP"
+      },
+      "equipment": {
+        "key": "base",
+        "slug": "base",
+        "label": "基础装备（织物顶棚 · 14 扬声器）",
+        "techPackage": false,
+        "speakers25": false
+      },
+      "styleSelections": [
+        [
+          "CopilotZeroGravitySeat",
+          "02"
+        ],
+        [
+          "DriverZeroGravitySeat",
+          "05"
+        ],
+        [
+          "SteeringWheelMaterial",
+          "01"
+        ],
+        [
+          "HeadUpDisplay",
+          "00"
+        ],
+        [
+          "InterriorTrimLevel",
+          "02"
+        ],
+        [
+          "FloorLamp",
+          "00"
+        ],
+        [
+          "CarOsrvmEcMirror",
+          "00"
+        ],
+        [
+          "Speaker",
+          "04"
+        ],
+        [
+          "CenterConsoleDisplayScreen",
+          "00"
+        ],
+        [
+          "InteriorThemeColor",
+          "17"
+        ]
+      ],
+      "includeTrunk": false,
+      "visibleMeshCountFromRuntime": 65,
+      "rawBytes": 11733352,
+      "optimizedBytes": 3255516,
+      "sha256": "c0efefd7e45edf552ca65e6a427e45e8f7de86c572ce83a1ec2dd9eb22d00734",
+      "optimized": true,
+      "stats": {
+        "fileBytes": 3255516,
+        "gltfVersion": 2,
+        "generator": "glTF-Transform v4.5.1",
+        "nodeCount": 92,
+        "meshNodeCount": 65,
+        "meshCount": 65,
+        "materialCount": 9,
+        "textureCount": 9,
+        "imageCount": 9,
+        "imageMimeTypes": {
+          "image/png": 9
+        },
+        "primitiveCount": 65,
+        "vertexCount": 167369,
+        "triangleCount": 265913,
+        "animationCount": 0,
+        "extensionsUsed": [
+          "KHR_draco_mesh_compression",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "KHR_draco_mesh_compression"
+        ]
+      },
+      "verification": {
+        "themeCode": "17",
+        "selectedConfig": {
+          "AutomotiveType": "01",
+          "BodyLogoColor": "01",
+          "BodyTrimCRing": "01",
+          "SteeringWheelMaterial": "01",
+          "BodyMirrorMaterial": "04",
+          "scuffPlate": "01",
+          "BodyPaintColor": "28",
+          "WheelRimStyle": "38",
+          "FrontTireSpec": "21",
+          "RearTireSpec": "02",
+          "WheelCliperStyle": "00",
+          "WheelCliperColor": "00",
+          "InteriorThemeColor": "17",
+          "CopilotZeroGravitySeat": "02",
+          "DriverZeroGravitySeat": "05",
+          "CarOsrvmEcMirror": "00",
+          "HeadUpDisplay": "00",
+          "InterriorTrimLevel": "02",
+          "FloorLamp": "00",
+          "Speaker": "04",
+          "CenterConsoleDisplayScreen": "00"
+        },
+        "dashboardMap": "carInternal_Dashboard_MT_Pottery_MP.ktx2",
+        "seatMap": "carInternal_PassengerSeatFront_MT_Pottery_MP.ktx2",
+        "frameMap": "carInternal_Frame_Fabric_MT_Pottery_MP.ktx2",
+        "hud0Hidden": false,
+        "hud1Hidden": true,
+        "speakerLfHidden": true,
+        "nSpeakerLfHidden": false,
+        "airOutletHidden": false,
+        "displayScreenHidden": true,
+        "zeroGravityLfHidden": false,
+        "zeroGravityRfHidden": false,
+        "steeringWheel1Hidden": false,
+        "steeringWheel2Hidden": true
+      },
+      "checks": {
+        "dashboardTheme": true,
+        "seatTheme": true,
+        "frameTheme": true,
+        "frameMaterial": true,
+        "hud": true,
+        "speakers": true,
+        "noDisplayScreen": true,
+        "zeroGravitySeats": true,
+        "steeringWheel": true
+      }
+    },
+    {
+      "file": "interior/models/standard/su7-interior-standard-pottery-beige-tech.glb",
+      "fileName": "su7-interior-standard-pottery-beige-tech.glb",
+      "grade": {
+        "slug": "standard",
+        "name": "SU7",
+        "ssuId": "600046406"
+      },
+      "theme": {
+        "code": "17",
+        "slug": "pottery-beige",
+        "name": "砂陶米",
+        "suffix": "_Pottery_MP"
+      },
+      "equipment": {
+        "key": "tech",
+        "slug": "tech",
+        "label": "科技舒享套装（WHUD · 麂皮顶棚）",
+        "techPackage": true,
+        "speakers25": false
+      },
+      "styleSelections": [
+        [
+          "CopilotZeroGravitySeat",
+          "02"
+        ],
+        [
+          "DriverZeroGravitySeat",
+          "05"
+        ],
+        [
+          "SteeringWheelMaterial",
+          "01"
+        ],
+        [
+          "HeadUpDisplay",
+          "01"
+        ],
+        [
+          "InterriorTrimLevel",
+          "08"
+        ],
+        [
+          "FloorLamp",
+          "01"
+        ],
+        [
+          "CarOsrvmEcMirror",
+          "01"
+        ],
+        [
+          "Speaker",
+          "04"
+        ],
+        [
+          "CenterConsoleDisplayScreen",
+          "00"
+        ],
+        [
+          "InteriorThemeColor",
+          "17"
+        ]
+      ],
+      "includeTrunk": false,
+      "visibleMeshCountFromRuntime": 65,
+      "rawBytes": 11728260,
+      "optimizedBytes": 3251340,
+      "sha256": "0777252e8d774fe17d8d74fd284f97bbab6f9c1f87741d96f86d3264cd2626f3",
+      "optimized": true,
+      "stats": {
+        "fileBytes": 3251340,
+        "gltfVersion": 2,
+        "generator": "glTF-Transform v4.5.1",
+        "nodeCount": 92,
+        "meshNodeCount": 65,
+        "meshCount": 65,
+        "materialCount": 9,
+        "textureCount": 9,
+        "imageCount": 9,
+        "imageMimeTypes": {
+          "image/png": 9
+        },
+        "primitiveCount": 65,
+        "vertexCount": 167364,
+        "triangleCount": 265877,
+        "animationCount": 0,
+        "extensionsUsed": [
+          "KHR_draco_mesh_compression",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "KHR_draco_mesh_compression"
+        ]
+      },
+      "verification": {
+        "themeCode": "17",
+        "selectedConfig": {
+          "AutomotiveType": "01",
+          "BodyLogoColor": "01",
+          "BodyTrimCRing": "01",
+          "SteeringWheelMaterial": "01",
+          "BodyMirrorMaterial": "04",
+          "scuffPlate": "01",
+          "BodyPaintColor": "28",
+          "WheelRimStyle": "38",
+          "FrontTireSpec": "21",
+          "RearTireSpec": "02",
+          "WheelCliperStyle": "00",
+          "WheelCliperColor": "00",
+          "InteriorThemeColor": "17",
+          "CopilotZeroGravitySeat": "02",
+          "DriverZeroGravitySeat": "05",
+          "CarOsrvmEcMirror": "01",
+          "HeadUpDisplay": "01",
+          "InterriorTrimLevel": "08",
+          "FloorLamp": "01",
+          "Speaker": "04",
+          "CenterConsoleDisplayScreen": "00"
+        },
+        "dashboardMap": "carInternal_Dashboard_MT_Pottery_MP.ktx2",
+        "seatMap": "carInternal_PassengerSeatFront_MT_Pottery_MP.ktx2",
+        "frameMap": "carInternal_Frame_Suede_MT_Pottery_MP.ktx2",
+        "hud0Hidden": true,
+        "hud1Hidden": false,
+        "speakerLfHidden": true,
+        "nSpeakerLfHidden": false,
+        "airOutletHidden": false,
+        "displayScreenHidden": true,
+        "zeroGravityLfHidden": false,
+        "zeroGravityRfHidden": false,
+        "steeringWheel1Hidden": false,
+        "steeringWheel2Hidden": true
+      },
+      "checks": {
+        "dashboardTheme": true,
+        "seatTheme": true,
+        "frameTheme": true,
+        "frameMaterial": true,
+        "hud": true,
+        "speakers": true,
+        "noDisplayScreen": true,
+        "zeroGravitySeats": true,
+        "steeringWheel": true
+      }
+    },
+    {
+      "file": "interior/models/standard/su7-interior-standard-pottery-beige-audio25.glb",
+      "fileName": "su7-interior-standard-pottery-beige-audio25.glb",
+      "grade": {
+        "slug": "standard",
+        "name": "SU7",
+        "ssuId": "600046406"
+      },
+      "theme": {
+        "code": "17",
+        "slug": "pottery-beige",
+        "name": "砂陶米",
+        "suffix": "_Pottery_MP"
+      },
+      "equipment": {
+        "key": "audio25",
+        "slug": "audio25",
+        "label": "25 扬声器豪华音响",
+        "techPackage": false,
+        "speakers25": true
+      },
+      "styleSelections": [
+        [
+          "CopilotZeroGravitySeat",
+          "02"
+        ],
+        [
+          "DriverZeroGravitySeat",
+          "05"
+        ],
+        [
+          "SteeringWheelMaterial",
+          "01"
+        ],
+        [
+          "HeadUpDisplay",
+          "00"
+        ],
+        [
+          "InterriorTrimLevel",
+          "02"
+        ],
+        [
+          "FloorLamp",
+          "00"
+        ],
+        [
+          "CarOsrvmEcMirror",
+          "00"
+        ],
+        [
+          "Speaker",
+          "05"
+        ],
+        [
+          "CenterConsoleDisplayScreen",
+          "00"
+        ],
+        [
+          "InteriorThemeColor",
+          "17"
+        ]
+      ],
+      "includeTrunk": false,
+      "visibleMeshCountFromRuntime": 66,
+      "rawBytes": 11792852,
+      "optimizedBytes": 3261368,
+      "sha256": "f0d9d41f5dd9e82e6e26e4038ddfb6da995b7628e2be32b720ef370ebacfa7b5",
+      "optimized": true,
+      "stats": {
+        "fileBytes": 3261368,
+        "gltfVersion": 2,
+        "generator": "glTF-Transform v4.5.1",
+        "nodeCount": 93,
+        "meshNodeCount": 66,
+        "meshCount": 66,
+        "materialCount": 9,
+        "textureCount": 9,
+        "imageCount": 9,
+        "imageMimeTypes": {
+          "image/png": 9
+        },
+        "primitiveCount": 66,
+        "vertexCount": 168478,
+        "triangleCount": 267814,
+        "animationCount": 0,
+        "extensionsUsed": [
+          "KHR_draco_mesh_compression",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "KHR_draco_mesh_compression"
+        ]
+      },
+      "verification": {
+        "themeCode": "17",
+        "selectedConfig": {
+          "AutomotiveType": "01",
+          "BodyLogoColor": "01",
+          "BodyTrimCRing": "01",
+          "SteeringWheelMaterial": "01",
+          "BodyMirrorMaterial": "04",
+          "scuffPlate": "01",
+          "BodyPaintColor": "28",
+          "WheelRimStyle": "38",
+          "FrontTireSpec": "21",
+          "RearTireSpec": "02",
+          "WheelCliperStyle": "00",
+          "WheelCliperColor": "00",
+          "InteriorThemeColor": "17",
+          "CopilotZeroGravitySeat": "02",
+          "DriverZeroGravitySeat": "05",
+          "CarOsrvmEcMirror": "00",
+          "HeadUpDisplay": "00",
+          "InterriorTrimLevel": "02",
+          "FloorLamp": "00",
+          "Speaker": "05",
+          "CenterConsoleDisplayScreen": "00"
+        },
+        "dashboardMap": "carInternal_Dashboard_MT_Pottery_MP.ktx2",
+        "seatMap": "carInternal_PassengerSeatFront_MT_Pottery_MP.ktx2",
+        "frameMap": "carInternal_Frame_Fabric_MT_Pottery_MP.ktx2",
+        "hud0Hidden": false,
+        "hud1Hidden": true,
+        "speakerLfHidden": false,
+        "nSpeakerLfHidden": true,
+        "airOutletHidden": false,
+        "displayScreenHidden": true,
+        "zeroGravityLfHidden": false,
+        "zeroGravityRfHidden": false,
+        "steeringWheel1Hidden": false,
+        "steeringWheel2Hidden": true
+      },
+      "checks": {
+        "dashboardTheme": true,
+        "seatTheme": true,
+        "frameTheme": true,
+        "frameMaterial": true,
+        "hud": true,
+        "speakers": true,
+        "noDisplayScreen": true,
+        "zeroGravitySeats": true,
+        "steeringWheel": true
+      }
+    },
+    {
+      "file": "interior/models/standard/su7-interior-standard-pottery-beige-tech-audio25.glb",
+      "fileName": "su7-interior-standard-pottery-beige-tech-audio25.glb",
+      "grade": {
+        "slug": "standard",
+        "name": "SU7",
+        "ssuId": "600046406"
+      },
+      "theme": {
+        "code": "17",
+        "slug": "pottery-beige",
+        "name": "砂陶米",
+        "suffix": "_Pottery_MP"
+      },
+      "equipment": {
+        "key": "tech-audio25",
+        "slug": "tech-audio25",
+        "label": "科技舒享套装 + 25 扬声器豪华音响",
+        "techPackage": true,
+        "speakers25": true
+      },
+      "styleSelections": [
+        [
+          "CopilotZeroGravitySeat",
+          "02"
+        ],
+        [
+          "DriverZeroGravitySeat",
+          "05"
+        ],
+        [
+          "SteeringWheelMaterial",
+          "01"
+        ],
+        [
+          "HeadUpDisplay",
+          "01"
+        ],
+        [
+          "InterriorTrimLevel",
+          "08"
+        ],
+        [
+          "FloorLamp",
+          "01"
+        ],
+        [
+          "CarOsrvmEcMirror",
+          "01"
+        ],
+        [
+          "Speaker",
+          "05"
+        ],
+        [
+          "CenterConsoleDisplayScreen",
+          "00"
+        ],
+        [
+          "InteriorThemeColor",
+          "17"
+        ]
+      ],
+      "includeTrunk": false,
+      "visibleMeshCountFromRuntime": 66,
+      "rawBytes": 11787760,
+      "optimizedBytes": 3257192,
+      "sha256": "0323a42ae7a65d00cf78243ac20fdc57d9966ae9da8e75a60326ec6af0c80f68",
+      "optimized": true,
+      "stats": {
+        "fileBytes": 3257192,
+        "gltfVersion": 2,
+        "generator": "glTF-Transform v4.5.1",
+        "nodeCount": 93,
+        "meshNodeCount": 66,
+        "meshCount": 66,
+        "materialCount": 9,
+        "textureCount": 9,
+        "imageCount": 9,
+        "imageMimeTypes": {
+          "image/png": 9
+        },
+        "primitiveCount": 66,
+        "vertexCount": 168473,
+        "triangleCount": 267778,
+        "animationCount": 0,
+        "extensionsUsed": [
+          "KHR_draco_mesh_compression",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "KHR_draco_mesh_compression"
+        ]
+      },
+      "verification": {
+        "themeCode": "17",
+        "selectedConfig": {
+          "AutomotiveType": "01",
+          "BodyLogoColor": "01",
+          "BodyTrimCRing": "01",
+          "SteeringWheelMaterial": "01",
+          "BodyMirrorMaterial": "04",
+          "scuffPlate": "01",
+          "BodyPaintColor": "28",
+          "WheelRimStyle": "38",
+          "FrontTireSpec": "21",
+          "RearTireSpec": "02",
+          "WheelCliperStyle": "00",
+          "WheelCliperColor": "00",
+          "InteriorThemeColor": "17",
+          "CopilotZeroGravitySeat": "02",
+          "DriverZeroGravitySeat": "05",
+          "CarOsrvmEcMirror": "01",
+          "HeadUpDisplay": "01",
+          "InterriorTrimLevel": "08",
+          "FloorLamp": "01",
+          "Speaker": "05",
+          "CenterConsoleDisplayScreen": "00"
+        },
+        "dashboardMap": "carInternal_Dashboard_MT_Pottery_MP.ktx2",
+        "seatMap": "carInternal_PassengerSeatFront_MT_Pottery_MP.ktx2",
+        "frameMap": "carInternal_Frame_Suede_MT_Pottery_MP.ktx2",
+        "hud0Hidden": true,
+        "hud1Hidden": false,
+        "speakerLfHidden": false,
+        "nSpeakerLfHidden": true,
+        "airOutletHidden": false,
+        "displayScreenHidden": true,
+        "zeroGravityLfHidden": false,
+        "zeroGravityRfHidden": false,
+        "steeringWheel1Hidden": false,
+        "steeringWheel2Hidden": true
+      },
+      "checks": {
+        "dashboardTheme": true,
+        "seatTheme": true,
+        "frameTheme": true,
+        "frameMaterial": true,
+        "hud": true,
+        "speakers": true,
+        "noDisplayScreen": true,
+        "zeroGravitySeats": true,
+        "steeringWheel": true
+      }
+    },
+    {
+      "file": "interior/models/standard/su7-interior-standard-astral-black-base.glb",
+      "fileName": "su7-interior-standard-astral-black-base.glb",
+      "grade": {
+        "slug": "standard",
+        "name": "SU7",
+        "ssuId": "600046406"
+      },
+      "theme": {
+        "code": "26",
+        "slug": "astral-black",
+        "name": "暗夜黑",
+        "suffix": "_AstralBlack_MP"
+      },
+      "equipment": {
+        "key": "base",
+        "slug": "base",
+        "label": "基础装备（织物顶棚 · 14 扬声器）",
+        "techPackage": false,
+        "speakers25": false
+      },
+      "styleSelections": [
+        [
+          "CopilotZeroGravitySeat",
+          "02"
+        ],
+        [
+          "DriverZeroGravitySeat",
+          "05"
+        ],
+        [
+          "SteeringWheelMaterial",
+          "01"
+        ],
+        [
+          "HeadUpDisplay",
+          "00"
+        ],
+        [
+          "InterriorTrimLevel",
+          "02"
+        ],
+        [
+          "FloorLamp",
+          "00"
+        ],
+        [
+          "CarOsrvmEcMirror",
+          "00"
+        ],
+        [
+          "Speaker",
+          "04"
+        ],
+        [
+          "CenterConsoleDisplayScreen",
+          "00"
+        ],
+        [
+          "InteriorThemeColor",
+          "26"
+        ]
+      ],
+      "includeTrunk": false,
+      "visibleMeshCountFromRuntime": 65,
+      "rawBytes": 11426404,
+      "optimizedBytes": 2612348,
+      "sha256": "dfdedc52802f16ee29a46dec7fbd821a32fc2d9292b3392715de1a3723b59eb3",
+      "optimized": true,
+      "stats": {
+        "fileBytes": 2612348,
+        "gltfVersion": 2,
+        "generator": "glTF-Transform v4.5.1",
+        "nodeCount": 92,
+        "meshNodeCount": 65,
+        "meshCount": 65,
+        "materialCount": 9,
+        "textureCount": 9,
+        "imageCount": 9,
+        "imageMimeTypes": {
+          "image/png": 9
+        },
+        "primitiveCount": 65,
+        "vertexCount": 167369,
+        "triangleCount": 265913,
+        "animationCount": 0,
+        "extensionsUsed": [
+          "KHR_draco_mesh_compression",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "KHR_draco_mesh_compression"
+        ]
+      },
+      "verification": {
+        "themeCode": "26",
+        "selectedConfig": {
+          "AutomotiveType": "01",
+          "BodyLogoColor": "01",
+          "BodyTrimCRing": "01",
+          "SteeringWheelMaterial": "01",
+          "BodyMirrorMaterial": "04",
+          "scuffPlate": "01",
+          "BodyPaintColor": "28",
+          "WheelRimStyle": "38",
+          "FrontTireSpec": "21",
+          "RearTireSpec": "02",
+          "WheelCliperStyle": "00",
+          "WheelCliperColor": "00",
+          "InteriorThemeColor": "26",
+          "CopilotZeroGravitySeat": "02",
+          "DriverZeroGravitySeat": "05",
+          "CarOsrvmEcMirror": "00",
+          "HeadUpDisplay": "00",
+          "InterriorTrimLevel": "02",
+          "FloorLamp": "00",
+          "Speaker": "04",
+          "CenterConsoleDisplayScreen": "00"
+        },
+        "dashboardMap": "carInternal_Dashboard_MT_AstralBlack_MP.ktx2",
+        "seatMap": "carInternal_PassengerSeatFront_MT_AstralBlack_MP.ktx2",
+        "frameMap": "carInternal_Frame_Fabric_MT_AstralBlack_MP.ktx2",
+        "hud0Hidden": false,
+        "hud1Hidden": true,
+        "speakerLfHidden": true,
+        "nSpeakerLfHidden": false,
+        "airOutletHidden": false,
+        "displayScreenHidden": true,
+        "zeroGravityLfHidden": false,
+        "zeroGravityRfHidden": false,
+        "steeringWheel1Hidden": false,
+        "steeringWheel2Hidden": true
+      },
+      "checks": {
+        "dashboardTheme": true,
+        "seatTheme": true,
+        "frameTheme": true,
+        "frameMaterial": true,
+        "hud": true,
+        "speakers": true,
+        "noDisplayScreen": true,
+        "zeroGravitySeats": true,
+        "steeringWheel": true
+      }
+    },
+    {
+      "file": "interior/models/standard/su7-interior-standard-astral-black-tech.glb",
+      "fileName": "su7-interior-standard-astral-black-tech.glb",
+      "grade": {
+        "slug": "standard",
+        "name": "SU7",
+        "ssuId": "600046406"
+      },
+      "theme": {
+        "code": "26",
+        "slug": "astral-black",
+        "name": "暗夜黑",
+        "suffix": "_AstralBlack_MP"
+      },
+      "equipment": {
+        "key": "tech",
+        "slug": "tech",
+        "label": "科技舒享套装（WHUD · 麂皮顶棚）",
+        "techPackage": true,
+        "speakers25": false
+      },
+      "styleSelections": [
+        [
+          "CopilotZeroGravitySeat",
+          "02"
+        ],
+        [
+          "DriverZeroGravitySeat",
+          "05"
+        ],
+        [
+          "SteeringWheelMaterial",
+          "01"
+        ],
+        [
+          "HeadUpDisplay",
+          "01"
+        ],
+        [
+          "InterriorTrimLevel",
+          "08"
+        ],
+        [
+          "FloorLamp",
+          "01"
+        ],
+        [
+          "CarOsrvmEcMirror",
+          "01"
+        ],
+        [
+          "Speaker",
+          "04"
+        ],
+        [
+          "CenterConsoleDisplayScreen",
+          "00"
+        ],
+        [
+          "InteriorThemeColor",
+          "26"
+        ]
+      ],
+      "includeTrunk": false,
+      "visibleMeshCountFromRuntime": 65,
+      "rawBytes": 11418620,
+      "optimizedBytes": 2606228,
+      "sha256": "7b5c6eebaba99b00af33ce47b1cea5b49519176876416ddb2e1e5d82b363d8cf",
+      "optimized": true,
+      "stats": {
+        "fileBytes": 2606228,
+        "gltfVersion": 2,
+        "generator": "glTF-Transform v4.5.1",
+        "nodeCount": 92,
+        "meshNodeCount": 65,
+        "meshCount": 65,
+        "materialCount": 9,
+        "textureCount": 9,
+        "imageCount": 9,
+        "imageMimeTypes": {
+          "image/png": 9
+        },
+        "primitiveCount": 65,
+        "vertexCount": 167364,
+        "triangleCount": 265877,
+        "animationCount": 0,
+        "extensionsUsed": [
+          "KHR_draco_mesh_compression",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "KHR_draco_mesh_compression"
+        ]
+      },
+      "verification": {
+        "themeCode": "26",
+        "selectedConfig": {
+          "AutomotiveType": "01",
+          "BodyLogoColor": "01",
+          "BodyTrimCRing": "01",
+          "SteeringWheelMaterial": "01",
+          "BodyMirrorMaterial": "04",
+          "scuffPlate": "01",
+          "BodyPaintColor": "28",
+          "WheelRimStyle": "38",
+          "FrontTireSpec": "21",
+          "RearTireSpec": "02",
+          "WheelCliperStyle": "00",
+          "WheelCliperColor": "00",
+          "InteriorThemeColor": "26",
+          "CopilotZeroGravitySeat": "02",
+          "DriverZeroGravitySeat": "05",
+          "CarOsrvmEcMirror": "01",
+          "HeadUpDisplay": "01",
+          "InterriorTrimLevel": "08",
+          "FloorLamp": "01",
+          "Speaker": "04",
+          "CenterConsoleDisplayScreen": "00"
+        },
+        "dashboardMap": "carInternal_Dashboard_MT_AstralBlack_MP.ktx2",
+        "seatMap": "carInternal_PassengerSeatFront_MT_AstralBlack_MP.ktx2",
+        "frameMap": "carInternal_Frame_Suede_MT_AstralBlack_MP.ktx2",
+        "hud0Hidden": true,
+        "hud1Hidden": false,
+        "speakerLfHidden": true,
+        "nSpeakerLfHidden": false,
+        "airOutletHidden": false,
+        "displayScreenHidden": true,
+        "zeroGravityLfHidden": false,
+        "zeroGravityRfHidden": false,
+        "steeringWheel1Hidden": false,
+        "steeringWheel2Hidden": true
+      },
+      "checks": {
+        "dashboardTheme": true,
+        "seatTheme": true,
+        "frameTheme": true,
+        "frameMaterial": true,
+        "hud": true,
+        "speakers": true,
+        "noDisplayScreen": true,
+        "zeroGravitySeats": true,
+        "steeringWheel": true
+      }
+    },
+    {
+      "file": "interior/models/standard/su7-interior-standard-astral-black-audio25.glb",
+      "fileName": "su7-interior-standard-astral-black-audio25.glb",
+      "grade": {
+        "slug": "standard",
+        "name": "SU7",
+        "ssuId": "600046406"
+      },
+      "theme": {
+        "code": "26",
+        "slug": "astral-black",
+        "name": "暗夜黑",
+        "suffix": "_AstralBlack_MP"
+      },
+      "equipment": {
+        "key": "audio25",
+        "slug": "audio25",
+        "label": "25 扬声器豪华音响",
+        "techPackage": false,
+        "speakers25": true
+      },
+      "styleSelections": [
+        [
+          "CopilotZeroGravitySeat",
+          "02"
+        ],
+        [
+          "DriverZeroGravitySeat",
+          "05"
+        ],
+        [
+          "SteeringWheelMaterial",
+          "01"
+        ],
+        [
+          "HeadUpDisplay",
+          "00"
+        ],
+        [
+          "InterriorTrimLevel",
+          "02"
+        ],
+        [
+          "FloorLamp",
+          "00"
+        ],
+        [
+          "CarOsrvmEcMirror",
+          "00"
+        ],
+        [
+          "Speaker",
+          "05"
+        ],
+        [
+          "CenterConsoleDisplayScreen",
+          "00"
+        ],
+        [
+          "InteriorThemeColor",
+          "26"
+        ]
+      ],
+      "includeTrunk": false,
+      "visibleMeshCountFromRuntime": 66,
+      "rawBytes": 11485904,
+      "optimizedBytes": 2618200,
+      "sha256": "5afdfe614e4ba9ea27c795ee66f5f1f1d32a955f75e485a7eb753e3a2af0402d",
+      "optimized": true,
+      "stats": {
+        "fileBytes": 2618200,
+        "gltfVersion": 2,
+        "generator": "glTF-Transform v4.5.1",
+        "nodeCount": 93,
+        "meshNodeCount": 66,
+        "meshCount": 66,
+        "materialCount": 9,
+        "textureCount": 9,
+        "imageCount": 9,
+        "imageMimeTypes": {
+          "image/png": 9
+        },
+        "primitiveCount": 66,
+        "vertexCount": 168478,
+        "triangleCount": 267814,
+        "animationCount": 0,
+        "extensionsUsed": [
+          "KHR_draco_mesh_compression",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "KHR_draco_mesh_compression"
+        ]
+      },
+      "verification": {
+        "themeCode": "26",
+        "selectedConfig": {
+          "AutomotiveType": "01",
+          "BodyLogoColor": "01",
+          "BodyTrimCRing": "01",
+          "SteeringWheelMaterial": "01",
+          "BodyMirrorMaterial": "04",
+          "scuffPlate": "01",
+          "BodyPaintColor": "28",
+          "WheelRimStyle": "38",
+          "FrontTireSpec": "21",
+          "RearTireSpec": "02",
+          "WheelCliperStyle": "00",
+          "WheelCliperColor": "00",
+          "InteriorThemeColor": "26",
+          "CopilotZeroGravitySeat": "02",
+          "DriverZeroGravitySeat": "05",
+          "CarOsrvmEcMirror": "00",
+          "HeadUpDisplay": "00",
+          "InterriorTrimLevel": "02",
+          "FloorLamp": "00",
+          "Speaker": "05",
+          "CenterConsoleDisplayScreen": "00"
+        },
+        "dashboardMap": "carInternal_Dashboard_MT_AstralBlack_MP.ktx2",
+        "seatMap": "carInternal_PassengerSeatFront_MT_AstralBlack_MP.ktx2",
+        "frameMap": "carInternal_Frame_Fabric_MT_AstralBlack_MP.ktx2",
+        "hud0Hidden": false,
+        "hud1Hidden": true,
+        "speakerLfHidden": false,
+        "nSpeakerLfHidden": true,
+        "airOutletHidden": false,
+        "displayScreenHidden": true,
+        "zeroGravityLfHidden": false,
+        "zeroGravityRfHidden": false,
+        "steeringWheel1Hidden": false,
+        "steeringWheel2Hidden": true
+      },
+      "checks": {
+        "dashboardTheme": true,
+        "seatTheme": true,
+        "frameTheme": true,
+        "frameMaterial": true,
+        "hud": true,
+        "speakers": true,
+        "noDisplayScreen": true,
+        "zeroGravitySeats": true,
+        "steeringWheel": true
+      }
+    },
+    {
+      "file": "interior/models/standard/su7-interior-standard-astral-black-tech-audio25.glb",
+      "fileName": "su7-interior-standard-astral-black-tech-audio25.glb",
+      "grade": {
+        "slug": "standard",
+        "name": "SU7",
+        "ssuId": "600046406"
+      },
+      "theme": {
+        "code": "26",
+        "slug": "astral-black",
+        "name": "暗夜黑",
+        "suffix": "_AstralBlack_MP"
+      },
+      "equipment": {
+        "key": "tech-audio25",
+        "slug": "tech-audio25",
+        "label": "科技舒享套装 + 25 扬声器豪华音响",
+        "techPackage": true,
+        "speakers25": true
+      },
+      "styleSelections": [
+        [
+          "CopilotZeroGravitySeat",
+          "02"
+        ],
+        [
+          "DriverZeroGravitySeat",
+          "05"
+        ],
+        [
+          "SteeringWheelMaterial",
+          "01"
+        ],
+        [
+          "HeadUpDisplay",
+          "01"
+        ],
+        [
+          "InterriorTrimLevel",
+          "08"
+        ],
+        [
+          "FloorLamp",
+          "01"
+        ],
+        [
+          "CarOsrvmEcMirror",
+          "01"
+        ],
+        [
+          "Speaker",
+          "05"
+        ],
+        [
+          "CenterConsoleDisplayScreen",
+          "00"
+        ],
+        [
+          "InteriorThemeColor",
+          "26"
+        ]
+      ],
+      "includeTrunk": false,
+      "visibleMeshCountFromRuntime": 66,
+      "rawBytes": 11478120,
+      "optimizedBytes": 2612080,
+      "sha256": "6e792a5bb31ee281af1bc1d91d835e9bd9059086f5c95183cc443d0cb60be752",
+      "optimized": true,
+      "stats": {
+        "fileBytes": 2612080,
+        "gltfVersion": 2,
+        "generator": "glTF-Transform v4.5.1",
+        "nodeCount": 93,
+        "meshNodeCount": 66,
+        "meshCount": 66,
+        "materialCount": 9,
+        "textureCount": 9,
+        "imageCount": 9,
+        "imageMimeTypes": {
+          "image/png": 9
+        },
+        "primitiveCount": 66,
+        "vertexCount": 168473,
+        "triangleCount": 267778,
+        "animationCount": 0,
+        "extensionsUsed": [
+          "KHR_draco_mesh_compression",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "KHR_draco_mesh_compression"
+        ]
+      },
+      "verification": {
+        "themeCode": "26",
+        "selectedConfig": {
+          "AutomotiveType": "01",
+          "BodyLogoColor": "01",
+          "BodyTrimCRing": "01",
+          "SteeringWheelMaterial": "01",
+          "BodyMirrorMaterial": "04",
+          "scuffPlate": "01",
+          "BodyPaintColor": "28",
+          "WheelRimStyle": "38",
+          "FrontTireSpec": "21",
+          "RearTireSpec": "02",
+          "WheelCliperStyle": "00",
+          "WheelCliperColor": "00",
+          "InteriorThemeColor": "26",
+          "CopilotZeroGravitySeat": "02",
+          "DriverZeroGravitySeat": "05",
+          "CarOsrvmEcMirror": "01",
+          "HeadUpDisplay": "01",
+          "InterriorTrimLevel": "08",
+          "FloorLamp": "01",
+          "Speaker": "05",
+          "CenterConsoleDisplayScreen": "00"
+        },
+        "dashboardMap": "carInternal_Dashboard_MT_AstralBlack_MP.ktx2",
+        "seatMap": "carInternal_PassengerSeatFront_MT_AstralBlack_MP.ktx2",
+        "frameMap": "carInternal_Frame_Suede_MT_AstralBlack_MP.ktx2",
+        "hud0Hidden": true,
+        "hud1Hidden": false,
+        "speakerLfHidden": false,
+        "nSpeakerLfHidden": true,
+        "airOutletHidden": false,
+        "displayScreenHidden": true,
+        "zeroGravityLfHidden": false,
+        "zeroGravityRfHidden": false,
+        "steeringWheel1Hidden": false,
+        "steeringWheel2Hidden": true
+      },
+      "checks": {
+        "dashboardTheme": true,
+        "seatTheme": true,
+        "frameTheme": true,
+        "frameMaterial": true,
+        "hud": true,
+        "speakers": true,
+        "noDisplayScreen": true,
+        "zeroGravitySeats": true,
+        "steeringWheel": true
+      }
+    },
+    {
+      "file": "interior/models/standard/su7-interior-standard-nebula-purple-base.glb",
+      "fileName": "su7-interior-standard-nebula-purple-base.glb",
+      "grade": {
+        "slug": "standard",
+        "name": "SU7",
+        "ssuId": "600046406"
+      },
+      "theme": {
+        "code": "08",
+        "slug": "nebula-purple",
+        "name": "迷雾紫",
+        "suffix": "_NebulaPurple_MP"
+      },
+      "equipment": {
+        "key": "base",
+        "slug": "base",
+        "label": "基础装备（织物顶棚 · 14 扬声器）",
+        "techPackage": false,
+        "speakers25": false
+      },
+      "styleSelections": [
+        [
+          "CopilotZeroGravitySeat",
+          "02"
+        ],
+        [
+          "DriverZeroGravitySeat",
+          "05"
+        ],
+        [
+          "SteeringWheelMaterial",
+          "01"
+        ],
+        [
+          "HeadUpDisplay",
+          "00"
+        ],
+        [
+          "InterriorTrimLevel",
+          "02"
+        ],
+        [
+          "FloorLamp",
+          "00"
+        ],
+        [
+          "CarOsrvmEcMirror",
+          "00"
+        ],
+        [
+          "Speaker",
+          "04"
+        ],
+        [
+          "CenterConsoleDisplayScreen",
+          "00"
+        ],
+        [
+          "InteriorThemeColor",
+          "08"
+        ]
+      ],
+      "includeTrunk": false,
+      "visibleMeshCountFromRuntime": 65,
+      "rawBytes": 11494916,
+      "optimizedBytes": 2731884,
+      "sha256": "c7ad1a0e6d2cbd871f0363d12791a6fee222ef685cd5d078bf0305bfe6119628",
+      "optimized": true,
+      "stats": {
+        "fileBytes": 2731884,
+        "gltfVersion": 2,
+        "generator": "glTF-Transform v4.5.1",
+        "nodeCount": 92,
+        "meshNodeCount": 65,
+        "meshCount": 65,
+        "materialCount": 9,
+        "textureCount": 9,
+        "imageCount": 9,
+        "imageMimeTypes": {
+          "image/png": 9
+        },
+        "primitiveCount": 65,
+        "vertexCount": 167369,
+        "triangleCount": 265913,
+        "animationCount": 0,
+        "extensionsUsed": [
+          "KHR_draco_mesh_compression",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "KHR_draco_mesh_compression"
+        ]
+      },
+      "verification": {
+        "themeCode": "08",
+        "selectedConfig": {
+          "AutomotiveType": "01",
+          "BodyLogoColor": "01",
+          "BodyTrimCRing": "01",
+          "SteeringWheelMaterial": "01",
+          "BodyMirrorMaterial": "04",
+          "scuffPlate": "01",
+          "BodyPaintColor": "28",
+          "WheelRimStyle": "38",
+          "FrontTireSpec": "21",
+          "RearTireSpec": "02",
+          "WheelCliperStyle": "00",
+          "WheelCliperColor": "00",
+          "InteriorThemeColor": "08",
+          "CopilotZeroGravitySeat": "02",
+          "DriverZeroGravitySeat": "05",
+          "CarOsrvmEcMirror": "00",
+          "HeadUpDisplay": "00",
+          "InterriorTrimLevel": "02",
+          "FloorLamp": "00",
+          "Speaker": "04",
+          "CenterConsoleDisplayScreen": "00"
+        },
+        "dashboardMap": "carInternal_Dashboard_MT_NebulaPurple_MP.ktx2",
+        "seatMap": "carInternal_PassengerSeatFront_MT_NebulaPurple_MP.ktx2",
+        "frameMap": "carInternal_Frame_Fabric_MT_NebulaPurple_MP.ktx2",
+        "hud0Hidden": false,
+        "hud1Hidden": true,
+        "speakerLfHidden": true,
+        "nSpeakerLfHidden": false,
+        "airOutletHidden": false,
+        "displayScreenHidden": true,
+        "zeroGravityLfHidden": false,
+        "zeroGravityRfHidden": false,
+        "steeringWheel1Hidden": false,
+        "steeringWheel2Hidden": true
+      },
+      "checks": {
+        "dashboardTheme": true,
+        "seatTheme": true,
+        "frameTheme": true,
+        "frameMaterial": true,
+        "hud": true,
+        "speakers": true,
+        "noDisplayScreen": true,
+        "zeroGravitySeats": true,
+        "steeringWheel": true
+      }
+    },
+    {
+      "file": "interior/models/standard/su7-interior-standard-nebula-purple-tech.glb",
+      "fileName": "su7-interior-standard-nebula-purple-tech.glb",
+      "grade": {
+        "slug": "standard",
+        "name": "SU7",
+        "ssuId": "600046406"
+      },
+      "theme": {
+        "code": "08",
+        "slug": "nebula-purple",
+        "name": "迷雾紫",
+        "suffix": "_NebulaPurple_MP"
+      },
+      "equipment": {
+        "key": "tech",
+        "slug": "tech",
+        "label": "科技舒享套装（WHUD · 麂皮顶棚）",
+        "techPackage": true,
+        "speakers25": false
+      },
+      "styleSelections": [
+        [
+          "CopilotZeroGravitySeat",
+          "02"
+        ],
+        [
+          "DriverZeroGravitySeat",
+          "05"
+        ],
+        [
+          "SteeringWheelMaterial",
+          "01"
+        ],
+        [
+          "HeadUpDisplay",
+          "01"
+        ],
+        [
+          "InterriorTrimLevel",
+          "08"
+        ],
+        [
+          "FloorLamp",
+          "01"
+        ],
+        [
+          "CarOsrvmEcMirror",
+          "01"
+        ],
+        [
+          "Speaker",
+          "04"
+        ],
+        [
+          "CenterConsoleDisplayScreen",
+          "00"
+        ],
+        [
+          "InteriorThemeColor",
+          "08"
+        ]
+      ],
+      "includeTrunk": false,
+      "visibleMeshCountFromRuntime": 65,
+      "rawBytes": 11487184,
+      "optimizedBytes": 2726604,
+      "sha256": "025072a946e8f27115ae6c964d7494a468e5c94380bed2b910b61bebf37c79bb",
+      "optimized": true,
+      "stats": {
+        "fileBytes": 2726604,
+        "gltfVersion": 2,
+        "generator": "glTF-Transform v4.5.1",
+        "nodeCount": 92,
+        "meshNodeCount": 65,
+        "meshCount": 65,
+        "materialCount": 9,
+        "textureCount": 9,
+        "imageCount": 9,
+        "imageMimeTypes": {
+          "image/png": 9
+        },
+        "primitiveCount": 65,
+        "vertexCount": 167364,
+        "triangleCount": 265877,
+        "animationCount": 0,
+        "extensionsUsed": [
+          "KHR_draco_mesh_compression",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "KHR_draco_mesh_compression"
+        ]
+      },
+      "verification": {
+        "themeCode": "08",
+        "selectedConfig": {
+          "AutomotiveType": "01",
+          "BodyLogoColor": "01",
+          "BodyTrimCRing": "01",
+          "SteeringWheelMaterial": "01",
+          "BodyMirrorMaterial": "04",
+          "scuffPlate": "01",
+          "BodyPaintColor": "28",
+          "WheelRimStyle": "38",
+          "FrontTireSpec": "21",
+          "RearTireSpec": "02",
+          "WheelCliperStyle": "00",
+          "WheelCliperColor": "00",
+          "InteriorThemeColor": "08",
+          "CopilotZeroGravitySeat": "02",
+          "DriverZeroGravitySeat": "05",
+          "CarOsrvmEcMirror": "01",
+          "HeadUpDisplay": "01",
+          "InterriorTrimLevel": "08",
+          "FloorLamp": "01",
+          "Speaker": "04",
+          "CenterConsoleDisplayScreen": "00"
+        },
+        "dashboardMap": "carInternal_Dashboard_MT_NebulaPurple_MP.ktx2",
+        "seatMap": "carInternal_PassengerSeatFront_MT_NebulaPurple_MP.ktx2",
+        "frameMap": "carInternal_Frame_Suede_MT_NebulaPurple_MP.ktx2",
+        "hud0Hidden": true,
+        "hud1Hidden": false,
+        "speakerLfHidden": true,
+        "nSpeakerLfHidden": false,
+        "airOutletHidden": false,
+        "displayScreenHidden": true,
+        "zeroGravityLfHidden": false,
+        "zeroGravityRfHidden": false,
+        "steeringWheel1Hidden": false,
+        "steeringWheel2Hidden": true
+      },
+      "checks": {
+        "dashboardTheme": true,
+        "seatTheme": true,
+        "frameTheme": true,
+        "frameMaterial": true,
+        "hud": true,
+        "speakers": true,
+        "noDisplayScreen": true,
+        "zeroGravitySeats": true,
+        "steeringWheel": true
+      }
+    },
+    {
+      "file": "interior/models/standard/su7-interior-standard-nebula-purple-audio25.glb",
+      "fileName": "su7-interior-standard-nebula-purple-audio25.glb",
+      "grade": {
+        "slug": "standard",
+        "name": "SU7",
+        "ssuId": "600046406"
+      },
+      "theme": {
+        "code": "08",
+        "slug": "nebula-purple",
+        "name": "迷雾紫",
+        "suffix": "_NebulaPurple_MP"
+      },
+      "equipment": {
+        "key": "audio25",
+        "slug": "audio25",
+        "label": "25 扬声器豪华音响",
+        "techPackage": false,
+        "speakers25": true
+      },
+      "styleSelections": [
+        [
+          "CopilotZeroGravitySeat",
+          "02"
+        ],
+        [
+          "DriverZeroGravitySeat",
+          "05"
+        ],
+        [
+          "SteeringWheelMaterial",
+          "01"
+        ],
+        [
+          "HeadUpDisplay",
+          "00"
+        ],
+        [
+          "InterriorTrimLevel",
+          "02"
+        ],
+        [
+          "FloorLamp",
+          "00"
+        ],
+        [
+          "CarOsrvmEcMirror",
+          "00"
+        ],
+        [
+          "Speaker",
+          "05"
+        ],
+        [
+          "CenterConsoleDisplayScreen",
+          "00"
+        ],
+        [
+          "InteriorThemeColor",
+          "08"
+        ]
+      ],
+      "includeTrunk": false,
+      "visibleMeshCountFromRuntime": 66,
+      "rawBytes": 11554416,
+      "optimizedBytes": 2737736,
+      "sha256": "8a9cfd5b71a8f04f68bd03051e792a81dabf490ad63330892664696eef07a92f",
+      "optimized": true,
+      "stats": {
+        "fileBytes": 2737736,
+        "gltfVersion": 2,
+        "generator": "glTF-Transform v4.5.1",
+        "nodeCount": 93,
+        "meshNodeCount": 66,
+        "meshCount": 66,
+        "materialCount": 9,
+        "textureCount": 9,
+        "imageCount": 9,
+        "imageMimeTypes": {
+          "image/png": 9
+        },
+        "primitiveCount": 66,
+        "vertexCount": 168478,
+        "triangleCount": 267814,
+        "animationCount": 0,
+        "extensionsUsed": [
+          "KHR_draco_mesh_compression",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "KHR_draco_mesh_compression"
+        ]
+      },
+      "verification": {
+        "themeCode": "08",
+        "selectedConfig": {
+          "AutomotiveType": "01",
+          "BodyLogoColor": "01",
+          "BodyTrimCRing": "01",
+          "SteeringWheelMaterial": "01",
+          "BodyMirrorMaterial": "04",
+          "scuffPlate": "01",
+          "BodyPaintColor": "28",
+          "WheelRimStyle": "38",
+          "FrontTireSpec": "21",
+          "RearTireSpec": "02",
+          "WheelCliperStyle": "00",
+          "WheelCliperColor": "00",
+          "InteriorThemeColor": "08",
+          "CopilotZeroGravitySeat": "02",
+          "DriverZeroGravitySeat": "05",
+          "CarOsrvmEcMirror": "00",
+          "HeadUpDisplay": "00",
+          "InterriorTrimLevel": "02",
+          "FloorLamp": "00",
+          "Speaker": "05",
+          "CenterConsoleDisplayScreen": "00"
+        },
+        "dashboardMap": "carInternal_Dashboard_MT_NebulaPurple_MP.ktx2",
+        "seatMap": "carInternal_PassengerSeatFront_MT_NebulaPurple_MP.ktx2",
+        "frameMap": "carInternal_Frame_Fabric_MT_NebulaPurple_MP.ktx2",
+        "hud0Hidden": false,
+        "hud1Hidden": true,
+        "speakerLfHidden": false,
+        "nSpeakerLfHidden": true,
+        "airOutletHidden": false,
+        "displayScreenHidden": true,
+        "zeroGravityLfHidden": false,
+        "zeroGravityRfHidden": false,
+        "steeringWheel1Hidden": false,
+        "steeringWheel2Hidden": true
+      },
+      "checks": {
+        "dashboardTheme": true,
+        "seatTheme": true,
+        "frameTheme": true,
+        "frameMaterial": true,
+        "hud": true,
+        "speakers": true,
+        "noDisplayScreen": true,
+        "zeroGravitySeats": true,
+        "steeringWheel": true
+      }
+    },
+    {
+      "file": "interior/models/standard/su7-interior-standard-nebula-purple-tech-audio25.glb",
+      "fileName": "su7-interior-standard-nebula-purple-tech-audio25.glb",
+      "grade": {
+        "slug": "standard",
+        "name": "SU7",
+        "ssuId": "600046406"
+      },
+      "theme": {
+        "code": "08",
+        "slug": "nebula-purple",
+        "name": "迷雾紫",
+        "suffix": "_NebulaPurple_MP"
+      },
+      "equipment": {
+        "key": "tech-audio25",
+        "slug": "tech-audio25",
+        "label": "科技舒享套装 + 25 扬声器豪华音响",
+        "techPackage": true,
+        "speakers25": true
+      },
+      "styleSelections": [
+        [
+          "CopilotZeroGravitySeat",
+          "02"
+        ],
+        [
+          "DriverZeroGravitySeat",
+          "05"
+        ],
+        [
+          "SteeringWheelMaterial",
+          "01"
+        ],
+        [
+          "HeadUpDisplay",
+          "01"
+        ],
+        [
+          "InterriorTrimLevel",
+          "08"
+        ],
+        [
+          "FloorLamp",
+          "01"
+        ],
+        [
+          "CarOsrvmEcMirror",
+          "01"
+        ],
+        [
+          "Speaker",
+          "05"
+        ],
+        [
+          "CenterConsoleDisplayScreen",
+          "00"
+        ],
+        [
+          "InteriorThemeColor",
+          "08"
+        ]
+      ],
+      "includeTrunk": false,
+      "visibleMeshCountFromRuntime": 66,
+      "rawBytes": 11546684,
+      "optimizedBytes": 2732456,
+      "sha256": "dbaf2bde601357361596f18589253e11b249d73a9ba70fff664baf3487b6c8c4",
+      "optimized": true,
+      "stats": {
+        "fileBytes": 2732456,
+        "gltfVersion": 2,
+        "generator": "glTF-Transform v4.5.1",
+        "nodeCount": 93,
+        "meshNodeCount": 66,
+        "meshCount": 66,
+        "materialCount": 9,
+        "textureCount": 9,
+        "imageCount": 9,
+        "imageMimeTypes": {
+          "image/png": 9
+        },
+        "primitiveCount": 66,
+        "vertexCount": 168473,
+        "triangleCount": 267778,
+        "animationCount": 0,
+        "extensionsUsed": [
+          "KHR_draco_mesh_compression",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "KHR_draco_mesh_compression"
+        ]
+      },
+      "verification": {
+        "themeCode": "08",
+        "selectedConfig": {
+          "AutomotiveType": "01",
+          "BodyLogoColor": "01",
+          "BodyTrimCRing": "01",
+          "SteeringWheelMaterial": "01",
+          "BodyMirrorMaterial": "04",
+          "scuffPlate": "01",
+          "BodyPaintColor": "28",
+          "WheelRimStyle": "38",
+          "FrontTireSpec": "21",
+          "RearTireSpec": "02",
+          "WheelCliperStyle": "00",
+          "WheelCliperColor": "00",
+          "InteriorThemeColor": "08",
+          "CopilotZeroGravitySeat": "02",
+          "DriverZeroGravitySeat": "05",
+          "CarOsrvmEcMirror": "01",
+          "HeadUpDisplay": "01",
+          "InterriorTrimLevel": "08",
+          "FloorLamp": "01",
+          "Speaker": "05",
+          "CenterConsoleDisplayScreen": "00"
+        },
+        "dashboardMap": "carInternal_Dashboard_MT_NebulaPurple_MP.ktx2",
+        "seatMap": "carInternal_PassengerSeatFront_MT_NebulaPurple_MP.ktx2",
+        "frameMap": "carInternal_Frame_Suede_MT_NebulaPurple_MP.ktx2",
+        "hud0Hidden": true,
+        "hud1Hidden": false,
+        "speakerLfHidden": false,
+        "nSpeakerLfHidden": true,
+        "airOutletHidden": false,
+        "displayScreenHidden": true,
+        "zeroGravityLfHidden": false,
+        "zeroGravityRfHidden": false,
+        "steeringWheel1Hidden": false,
+        "steeringWheel2Hidden": true
+      },
+      "checks": {
+        "dashboardTheme": true,
+        "seatTheme": true,
+        "frameTheme": true,
+        "frameMaterial": true,
+        "hud": true,
+        "speakers": true,
+        "noDisplayScreen": true,
+        "zeroGravitySeats": true,
+        "steeringWheel": true
+      }
+    },
+    {
+      "file": "interior/models/standard/su7-interior-standard-twinlight-red-base.glb",
+      "fileName": "su7-interior-standard-twinlight-red-base.glb",
+      "grade": {
+        "slug": "standard",
+        "name": "SU7",
+        "ssuId": "600046406"
+      },
+      "theme": {
+        "code": "04",
+        "slug": "twinlight-red",
+        "name": "暮光红",
+        "suffix": "_TwinlightRed_MP"
+      },
+      "equipment": {
+        "key": "base",
+        "slug": "base",
+        "label": "基础装备（织物顶棚 · 14 扬声器）",
+        "techPackage": false,
+        "speakers25": false
+      },
+      "styleSelections": [
+        [
+          "CopilotZeroGravitySeat",
+          "02"
+        ],
+        [
+          "DriverZeroGravitySeat",
+          "05"
+        ],
+        [
+          "SteeringWheelMaterial",
+          "01"
+        ],
+        [
+          "HeadUpDisplay",
+          "00"
+        ],
+        [
+          "InterriorTrimLevel",
+          "02"
+        ],
+        [
+          "FloorLamp",
+          "00"
+        ],
+        [
+          "CarOsrvmEcMirror",
+          "00"
+        ],
+        [
+          "Speaker",
+          "04"
+        ],
+        [
+          "CenterConsoleDisplayScreen",
+          "00"
+        ],
+        [
+          "InteriorThemeColor",
+          "04"
+        ]
+      ],
+      "includeTrunk": false,
+      "visibleMeshCountFromRuntime": 65,
+      "rawBytes": 11594164,
+      "optimizedBytes": 2856172,
+      "sha256": "8afc48dd1902d5050f36c2f6316cd6d59a931888a07a113eefa04d8de54982c4",
+      "optimized": true,
+      "stats": {
+        "fileBytes": 2856172,
+        "gltfVersion": 2,
+        "generator": "glTF-Transform v4.5.1",
+        "nodeCount": 92,
+        "meshNodeCount": 65,
+        "meshCount": 65,
+        "materialCount": 9,
+        "textureCount": 9,
+        "imageCount": 9,
+        "imageMimeTypes": {
+          "image/png": 9
+        },
+        "primitiveCount": 65,
+        "vertexCount": 167369,
+        "triangleCount": 265913,
+        "animationCount": 0,
+        "extensionsUsed": [
+          "KHR_draco_mesh_compression",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "KHR_draco_mesh_compression"
+        ]
+      },
+      "verification": {
+        "themeCode": "04",
+        "selectedConfig": {
+          "AutomotiveType": "01",
+          "BodyLogoColor": "01",
+          "BodyTrimCRing": "01",
+          "SteeringWheelMaterial": "01",
+          "BodyMirrorMaterial": "04",
+          "scuffPlate": "01",
+          "BodyPaintColor": "28",
+          "WheelRimStyle": "38",
+          "FrontTireSpec": "21",
+          "RearTireSpec": "02",
+          "WheelCliperStyle": "00",
+          "WheelCliperColor": "00",
+          "InteriorThemeColor": "04",
+          "CopilotZeroGravitySeat": "02",
+          "DriverZeroGravitySeat": "05",
+          "CarOsrvmEcMirror": "00",
+          "HeadUpDisplay": "00",
+          "InterriorTrimLevel": "02",
+          "FloorLamp": "00",
+          "Speaker": "04",
+          "CenterConsoleDisplayScreen": "00"
+        },
+        "dashboardMap": "carInternal_Dashboard_MT_TwinlightRed_MP.ktx2",
+        "seatMap": "carInternal_PassengerSeatFront_MT_TwinlightRed_MP.ktx2",
+        "frameMap": "carInternal_Frame_Fabric_MT_TwinlightRed_MP.ktx2",
+        "hud0Hidden": false,
+        "hud1Hidden": true,
+        "speakerLfHidden": true,
+        "nSpeakerLfHidden": false,
+        "airOutletHidden": false,
+        "displayScreenHidden": true,
+        "zeroGravityLfHidden": false,
+        "zeroGravityRfHidden": false,
+        "steeringWheel1Hidden": false,
+        "steeringWheel2Hidden": true
+      },
+      "checks": {
+        "dashboardTheme": true,
+        "seatTheme": true,
+        "frameTheme": true,
+        "frameMaterial": true,
+        "hud": true,
+        "speakers": true,
+        "noDisplayScreen": true,
+        "zeroGravitySeats": true,
+        "steeringWheel": true
+      }
+    },
+    {
+      "file": "interior/models/standard/su7-interior-standard-twinlight-red-tech.glb",
+      "fileName": "su7-interior-standard-twinlight-red-tech.glb",
+      "grade": {
+        "slug": "standard",
+        "name": "SU7",
+        "ssuId": "600046406"
+      },
+      "theme": {
+        "code": "04",
+        "slug": "twinlight-red",
+        "name": "暮光红",
+        "suffix": "_TwinlightRed_MP"
+      },
+      "equipment": {
+        "key": "tech",
+        "slug": "tech",
+        "label": "科技舒享套装（WHUD · 麂皮顶棚）",
+        "techPackage": true,
+        "speakers25": false
+      },
+      "styleSelections": [
+        [
+          "CopilotZeroGravitySeat",
+          "02"
+        ],
+        [
+          "DriverZeroGravitySeat",
+          "05"
+        ],
+        [
+          "SteeringWheelMaterial",
+          "01"
+        ],
+        [
+          "HeadUpDisplay",
+          "01"
+        ],
+        [
+          "InterriorTrimLevel",
+          "08"
+        ],
+        [
+          "FloorLamp",
+          "01"
+        ],
+        [
+          "CarOsrvmEcMirror",
+          "01"
+        ],
+        [
+          "Speaker",
+          "04"
+        ],
+        [
+          "CenterConsoleDisplayScreen",
+          "00"
+        ],
+        [
+          "InteriorThemeColor",
+          "04"
+        ]
+      ],
+      "includeTrunk": false,
+      "visibleMeshCountFromRuntime": 65,
+      "rawBytes": 11586380,
+      "optimizedBytes": 2850900,
+      "sha256": "769f7211b261b61e6efc7cf3d1e050b9db0e8a70ebf635e41d052ae5afd4376d",
+      "optimized": true,
+      "stats": {
+        "fileBytes": 2850900,
+        "gltfVersion": 2,
+        "generator": "glTF-Transform v4.5.1",
+        "nodeCount": 92,
+        "meshNodeCount": 65,
+        "meshCount": 65,
+        "materialCount": 9,
+        "textureCount": 9,
+        "imageCount": 9,
+        "imageMimeTypes": {
+          "image/png": 9
+        },
+        "primitiveCount": 65,
+        "vertexCount": 167364,
+        "triangleCount": 265877,
+        "animationCount": 0,
+        "extensionsUsed": [
+          "KHR_draco_mesh_compression",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "KHR_draco_mesh_compression"
+        ]
+      },
+      "verification": {
+        "themeCode": "04",
+        "selectedConfig": {
+          "AutomotiveType": "01",
+          "BodyLogoColor": "01",
+          "BodyTrimCRing": "01",
+          "SteeringWheelMaterial": "01",
+          "BodyMirrorMaterial": "04",
+          "scuffPlate": "01",
+          "BodyPaintColor": "28",
+          "WheelRimStyle": "38",
+          "FrontTireSpec": "21",
+          "RearTireSpec": "02",
+          "WheelCliperStyle": "00",
+          "WheelCliperColor": "00",
+          "InteriorThemeColor": "04",
+          "CopilotZeroGravitySeat": "02",
+          "DriverZeroGravitySeat": "05",
+          "CarOsrvmEcMirror": "01",
+          "HeadUpDisplay": "01",
+          "InterriorTrimLevel": "08",
+          "FloorLamp": "01",
+          "Speaker": "04",
+          "CenterConsoleDisplayScreen": "00"
+        },
+        "dashboardMap": "carInternal_Dashboard_MT_TwinlightRed_MP.ktx2",
+        "seatMap": "carInternal_PassengerSeatFront_MT_TwinlightRed_MP.ktx2",
+        "frameMap": "carInternal_Frame_Suede_MT_TwinlightRed_MP.ktx2",
+        "hud0Hidden": true,
+        "hud1Hidden": false,
+        "speakerLfHidden": true,
+        "nSpeakerLfHidden": false,
+        "airOutletHidden": false,
+        "displayScreenHidden": true,
+        "zeroGravityLfHidden": false,
+        "zeroGravityRfHidden": false,
+        "steeringWheel1Hidden": false,
+        "steeringWheel2Hidden": true
+      },
+      "checks": {
+        "dashboardTheme": true,
+        "seatTheme": true,
+        "frameTheme": true,
+        "frameMaterial": true,
+        "hud": true,
+        "speakers": true,
+        "noDisplayScreen": true,
+        "zeroGravitySeats": true,
+        "steeringWheel": true
+      }
+    },
+    {
+      "file": "interior/models/standard/su7-interior-standard-twinlight-red-audio25.glb",
+      "fileName": "su7-interior-standard-twinlight-red-audio25.glb",
+      "grade": {
+        "slug": "standard",
+        "name": "SU7",
+        "ssuId": "600046406"
+      },
+      "theme": {
+        "code": "04",
+        "slug": "twinlight-red",
+        "name": "暮光红",
+        "suffix": "_TwinlightRed_MP"
+      },
+      "equipment": {
+        "key": "audio25",
+        "slug": "audio25",
+        "label": "25 扬声器豪华音响",
+        "techPackage": false,
+        "speakers25": true
+      },
+      "styleSelections": [
+        [
+          "CopilotZeroGravitySeat",
+          "02"
+        ],
+        [
+          "DriverZeroGravitySeat",
+          "05"
+        ],
+        [
+          "SteeringWheelMaterial",
+          "01"
+        ],
+        [
+          "HeadUpDisplay",
+          "00"
+        ],
+        [
+          "InterriorTrimLevel",
+          "02"
+        ],
+        [
+          "FloorLamp",
+          "00"
+        ],
+        [
+          "CarOsrvmEcMirror",
+          "00"
+        ],
+        [
+          "Speaker",
+          "05"
+        ],
+        [
+          "CenterConsoleDisplayScreen",
+          "00"
+        ],
+        [
+          "InteriorThemeColor",
+          "04"
+        ]
+      ],
+      "includeTrunk": false,
+      "visibleMeshCountFromRuntime": 66,
+      "rawBytes": 11653668,
+      "optimizedBytes": 2862024,
+      "sha256": "c662fe83b104b12287b9c335cc5249afd782a6c24f15a9bac384e24123586309",
+      "optimized": true,
+      "stats": {
+        "fileBytes": 2862024,
+        "gltfVersion": 2,
+        "generator": "glTF-Transform v4.5.1",
+        "nodeCount": 93,
+        "meshNodeCount": 66,
+        "meshCount": 66,
+        "materialCount": 9,
+        "textureCount": 9,
+        "imageCount": 9,
+        "imageMimeTypes": {
+          "image/png": 9
+        },
+        "primitiveCount": 66,
+        "vertexCount": 168478,
+        "triangleCount": 267814,
+        "animationCount": 0,
+        "extensionsUsed": [
+          "KHR_draco_mesh_compression",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "KHR_draco_mesh_compression"
+        ]
+      },
+      "verification": {
+        "themeCode": "04",
+        "selectedConfig": {
+          "AutomotiveType": "01",
+          "BodyLogoColor": "01",
+          "BodyTrimCRing": "01",
+          "SteeringWheelMaterial": "01",
+          "BodyMirrorMaterial": "04",
+          "scuffPlate": "01",
+          "BodyPaintColor": "28",
+          "WheelRimStyle": "38",
+          "FrontTireSpec": "21",
+          "RearTireSpec": "02",
+          "WheelCliperStyle": "00",
+          "WheelCliperColor": "00",
+          "InteriorThemeColor": "04",
+          "CopilotZeroGravitySeat": "02",
+          "DriverZeroGravitySeat": "05",
+          "CarOsrvmEcMirror": "00",
+          "HeadUpDisplay": "00",
+          "InterriorTrimLevel": "02",
+          "FloorLamp": "00",
+          "Speaker": "05",
+          "CenterConsoleDisplayScreen": "00"
+        },
+        "dashboardMap": "carInternal_Dashboard_MT_TwinlightRed_MP.ktx2",
+        "seatMap": "carInternal_PassengerSeatFront_MT_TwinlightRed_MP.ktx2",
+        "frameMap": "carInternal_Frame_Fabric_MT_TwinlightRed_MP.ktx2",
+        "hud0Hidden": false,
+        "hud1Hidden": true,
+        "speakerLfHidden": false,
+        "nSpeakerLfHidden": true,
+        "airOutletHidden": false,
+        "displayScreenHidden": true,
+        "zeroGravityLfHidden": false,
+        "zeroGravityRfHidden": false,
+        "steeringWheel1Hidden": false,
+        "steeringWheel2Hidden": true
+      },
+      "checks": {
+        "dashboardTheme": true,
+        "seatTheme": true,
+        "frameTheme": true,
+        "frameMaterial": true,
+        "hud": true,
+        "speakers": true,
+        "noDisplayScreen": true,
+        "zeroGravitySeats": true,
+        "steeringWheel": true
+      }
+    },
+    {
+      "file": "interior/models/standard/su7-interior-standard-twinlight-red-tech-audio25.glb",
+      "fileName": "su7-interior-standard-twinlight-red-tech-audio25.glb",
+      "grade": {
+        "slug": "standard",
+        "name": "SU7",
+        "ssuId": "600046406"
+      },
+      "theme": {
+        "code": "04",
+        "slug": "twinlight-red",
+        "name": "暮光红",
+        "suffix": "_TwinlightRed_MP"
+      },
+      "equipment": {
+        "key": "tech-audio25",
+        "slug": "tech-audio25",
+        "label": "科技舒享套装 + 25 扬声器豪华音响",
+        "techPackage": true,
+        "speakers25": true
+      },
+      "styleSelections": [
+        [
+          "CopilotZeroGravitySeat",
+          "02"
+        ],
+        [
+          "DriverZeroGravitySeat",
+          "05"
+        ],
+        [
+          "SteeringWheelMaterial",
+          "01"
+        ],
+        [
+          "HeadUpDisplay",
+          "01"
+        ],
+        [
+          "InterriorTrimLevel",
+          "08"
+        ],
+        [
+          "FloorLamp",
+          "01"
+        ],
+        [
+          "CarOsrvmEcMirror",
+          "01"
+        ],
+        [
+          "Speaker",
+          "05"
+        ],
+        [
+          "CenterConsoleDisplayScreen",
+          "00"
+        ],
+        [
+          "InteriorThemeColor",
+          "04"
+        ]
+      ],
+      "includeTrunk": false,
+      "visibleMeshCountFromRuntime": 66,
+      "rawBytes": 11645880,
+      "optimizedBytes": 2856752,
+      "sha256": "ce324e626268e4c9b1a6b210259ad071cafb0e433d985b9fe29b2fb7b28c9586",
+      "optimized": true,
+      "stats": {
+        "fileBytes": 2856752,
+        "gltfVersion": 2,
+        "generator": "glTF-Transform v4.5.1",
+        "nodeCount": 93,
+        "meshNodeCount": 66,
+        "meshCount": 66,
+        "materialCount": 9,
+        "textureCount": 9,
+        "imageCount": 9,
+        "imageMimeTypes": {
+          "image/png": 9
+        },
+        "primitiveCount": 66,
+        "vertexCount": 168473,
+        "triangleCount": 267778,
+        "animationCount": 0,
+        "extensionsUsed": [
+          "KHR_draco_mesh_compression",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "KHR_draco_mesh_compression"
+        ]
+      },
+      "verification": {
+        "themeCode": "04",
+        "selectedConfig": {
+          "AutomotiveType": "01",
+          "BodyLogoColor": "01",
+          "BodyTrimCRing": "01",
+          "SteeringWheelMaterial": "01",
+          "BodyMirrorMaterial": "04",
+          "scuffPlate": "01",
+          "BodyPaintColor": "28",
+          "WheelRimStyle": "38",
+          "FrontTireSpec": "21",
+          "RearTireSpec": "02",
+          "WheelCliperStyle": "00",
+          "WheelCliperColor": "00",
+          "InteriorThemeColor": "04",
+          "CopilotZeroGravitySeat": "02",
+          "DriverZeroGravitySeat": "05",
+          "CarOsrvmEcMirror": "01",
+          "HeadUpDisplay": "01",
+          "InterriorTrimLevel": "08",
+          "FloorLamp": "01",
+          "Speaker": "05",
+          "CenterConsoleDisplayScreen": "00"
+        },
+        "dashboardMap": "carInternal_Dashboard_MT_TwinlightRed_MP.ktx2",
+        "seatMap": "carInternal_PassengerSeatFront_MT_TwinlightRed_MP.ktx2",
+        "frameMap": "carInternal_Frame_Suede_MT_TwinlightRed_MP.ktx2",
+        "hud0Hidden": true,
+        "hud1Hidden": false,
+        "speakerLfHidden": false,
+        "nSpeakerLfHidden": true,
+        "airOutletHidden": false,
+        "displayScreenHidden": true,
+        "zeroGravityLfHidden": false,
+        "zeroGravityRfHidden": false,
+        "steeringWheel1Hidden": false,
+        "steeringWheel2Hidden": true
+      },
+      "checks": {
+        "dashboardTheme": true,
+        "seatTheme": true,
+        "frameTheme": true,
+        "frameMaterial": true,
+        "hud": true,
+        "speakers": true,
+        "noDisplayScreen": true,
+        "zeroGravitySeats": true,
+        "steeringWheel": true
+      }
+    }
+  ]
+}

@@ -14,6 +14,7 @@ import { publicAsset } from '../utils/publicAsset'
 
 interface SU7ModelProps {
   state: CarViewerState
+  hidden?: boolean
   onSelectHotspot: (hotspot: HotspotItem) => void
   onModelLoaded?: (info: { name: string; meshCount: number }) => void
   onModelError?: (err: string) => void
@@ -39,6 +40,7 @@ function fetchKitBundle(): Promise<Su7KitBundle> {
 
 export function SU7Model({
   state,
+  hidden = false,
   onSelectHotspot,
   onModelLoaded,
   onModelError,
@@ -294,7 +296,7 @@ export function SU7Model({
     }
 
     // 6. Real SpotLight intensity smoothing
-    const targetLight = state.headlightsOn ? 85 : 0
+    const targetLight = !hidden && state.headlightsOn ? 85 : 0
     if (headlampLeftRef.current) {
       headlampLeftRef.current.intensity = THREE.MathUtils.lerp(
         headlampLeftRef.current.intensity,
@@ -312,6 +314,7 @@ export function SU7Model({
   })
 
   if (loading && !assembler && !customModel) {
+    if (hidden) return null
     return (
       <Html center>
         <div className="carbon-panel border border-cyan-400/40 px-5 py-3 rounded-xl flex items-center gap-3 shadow-2xl">
@@ -330,11 +333,11 @@ export function SU7Model({
   const isStock = Boolean(assembler)
 
   return (
-    <group>
+    <group visible={!hidden}>
       <primitive object={activeRoot} />
 
       {/* Subtle cabin fill & 256-color ambient accent lighting */}
-      {isStock && (
+      {isStock && !hidden && (
         <group position={[0, suspensionOffsetRef.current, 0]}>
           <pointLight
             position={[-0.15, 1.24, 0]}
@@ -380,7 +383,7 @@ export function SU7Model({
       />
 
       {/* Tail halo ambient red ground bounce */}
-      {(state.taillightsOn || state.brakingOn) && (
+      {!hidden && (state.taillightsOn || state.brakingOn) && (
         <pointLight
           position={[-2.68, 0.36, 0]}
           color="#ff1e2d"
@@ -392,6 +395,7 @@ export function SU7Model({
 
       {/* Interactive 3D Hotspots */}
       {isStock &&
+        !hidden &&
         state.showHotspots &&
         state.cameraPreset !== 'cockpit' &&
         state.cameraPreset !== 'wheel' &&

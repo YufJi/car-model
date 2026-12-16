@@ -29,6 +29,15 @@ export interface WheelOption {
 }
 
 export type CameraPresetId = 'hero' | 'front' | 'rear' | 'side' | 'wheel' | 'cockpit'
+export type CockpitMode = 'pano' | 'isolated' | 'full'
+export type PanoSeatId = 'passenger' | 'driver' | 'rear'
+export type CockpitViewId =
+  | 'overview'
+  | 'driver'
+  | 'copilot'
+  | 'rear'
+  | 'hud-roof'
+  | 'door-audio'
 
 export interface CameraPreset {
   id: CameraPresetId
@@ -38,6 +47,57 @@ export interface CameraPreset {
   target: [number, number, number]
   fov?: number
 }
+
+export interface CockpitViewPreset {
+  id: CockpitViewId
+  label: string
+  desc: string
+  position: [number, number, number]
+  target: [number, number, number]
+  fov: number
+  showRoof?: boolean
+  showDoors?: boolean
+}
+
+export interface PanoSeatPreset {
+  id: PanoSeatId
+  label: string
+  yawDeg: number
+  pitchDeg: number
+  defaultFov: number
+  minFov: number
+  maxFov: number
+}
+
+export const PANO_SEATS: PanoSeatPreset[] = [
+  {
+    id: 'passenger',
+    label: '副驾',
+    yawDeg: -42,
+    pitchDeg: -11,
+    defaultFov: 66,
+    minFov: 44,
+    maxFov: 78,
+  },
+  {
+    id: 'driver',
+    label: '主驾',
+    yawDeg: 11,
+    pitchDeg: -12,
+    defaultFov: 66,
+    minFov: 44,
+    maxFov: 78,
+  },
+  {
+    id: 'rear',
+    label: '后排',
+    yawDeg: 0,
+    pitchDeg: -8,
+    defaultFov: 68,
+    minFov: 44,
+    maxFov: 80,
+  },
+]
 
 export type EnvironmentId = 'track-dark' | 'studio-bright' | 'cyber-night' | 'wind-tunnel'
 
@@ -313,6 +373,59 @@ export const CAMERA_PRESETS: CameraPreset[] = [
     position: [-0.46, 1.14, 0.0],
     target: [0.65, 0.88, -0.06],
     fov: 56,
+  },
+]
+
+export const COCKPIT_VIEWS: CockpitViewPreset[] = [
+  {
+    id: 'overview',
+    label: '座舱全景',
+    desc: '独立座舱 360° 剖面总览',
+    position: [-1.85, 2.38, 2.1],
+    target: [0.08, 0.72, -0.02],
+    fov: 38,
+  },
+  {
+    id: 'driver',
+    label: '主驾视角',
+    desc: '方向盘 · 翻转仪表 · 16.1" 中控屏',
+    position: [-0.46, 1.14, 0.0],
+    target: [0.65, 0.88, -0.06],
+    fov: 56,
+  },
+  {
+    id: 'copilot',
+    label: '副驾零重力',
+    desc: '副驾零重力座椅与腿托细节',
+    position: [0.64, 1.24, -0.52],
+    target: [-0.14, 0.72, 0.34],
+    fov: 46,
+  },
+  {
+    id: 'rear',
+    label: '后排空间',
+    desc: '后排座椅 · 中央扶手 · 出风口',
+    position: [0.42, 1.56, 0.68],
+    target: [-0.96, 0.74, -0.04],
+    fov: 46,
+  },
+  {
+    id: 'hud-roof',
+    label: 'HUD · 顶棚',
+    desc: '56" WHUD · 织物/仿麂皮顶棚 · 天空声道',
+    position: [-0.52, 0.96, 0.06],
+    target: [0.55, 1.12, -0.22],
+    fov: 54,
+    showRoof: true,
+  },
+  {
+    id: 'door-audio',
+    label: '门板 · 音响',
+    desc: '前门内饰缝线与 14/25 扬声器网罩',
+    position: [0.16, 0.94, 0.36],
+    target: [0.42, 0.74, -0.78],
+    fov: 44,
+    showDoors: true,
   },
 ]
 

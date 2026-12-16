@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import {
   Activity,
   Armchair,
+  ArrowLeft,
   Box,
   Camera,
   Check,
@@ -16,7 +17,10 @@ import {
   Layers,
   Lightbulb,
   MapPin,
+  Minus,
   Palette,
+  Plus,
+  RotateCcw,
   RotateCw,
   Sliders,
   Sparkles,
@@ -28,10 +32,13 @@ import {
 import {
   AMBIENT_COLORS,
   CAMERA_PRESETS,
+  COCKPIT_VIEWS,
   ENVIRONMENTS,
+  PANO_SEATS,
   SU7_HOTSPOTS,
   type HotspotItem,
 } from '../data/su7Config'
+import type { InteriorModelInfo } from './SU7InteriorModel'
 import {
   KIT_CALIPERS,
   KIT_INTERIORS,
@@ -61,6 +68,7 @@ interface PerformanceHudProps {
   onResetModel: () => void
   onCaptureSnapshot: () => void
   modelInfo: { name: string; meshCount: number } | null
+  interiorInfo: InteriorModelInfo | null
   modelError: string | null
 }
 
@@ -74,6 +82,7 @@ export function PerformanceHud({
   onResetModel,
   onCaptureSnapshot,
   modelInfo,
+  interiorInfo,
   modelError,
 }: PerformanceHudProps) {
   const [activeTab, setActiveTab] = useState<DockTab>('paint')
@@ -145,6 +154,240 @@ export function PerformanceHud({
   }
 
   const isMax = resolved.grade.slug === 'max'
+  const isPanoCockpit =
+    state.cameraPreset === 'cockpit' &&
+    state.cockpitMode === 'pano' &&
+    !state.customModelUrl
+  const isIsolatedCockpit =
+    state.cameraPreset === 'cockpit' &&
+    state.cockpitMode === 'isolated' &&
+    !state.customModelUrl
+  const activePanoSeat =
+    PANO_SEATS.find((s) => s.id === state.panoSeatId) ?? PANO_SEATS[1]
+
+  if (isPanoCockpit) {
+    const zoomRatio = (activePanoSeat.defaultFov / Math.max(state.panoFov, 1)).toFixed(2)
+    const atMinZoom = state.panoFov >= activePanoSeat.maxFov
+    const atMaxZoom = state.panoFov <= activePanoSeat.minFov
+    const stepZoom = (deltaFov: number) => {
+      const next = Math.max(
+        activePanoSeat.minFov,
+        Math.min(activePanoSeat.maxFov, Math.round(state.panoFov + deltaFov)),
+      )
+      onChange({ panoFov: next })
+    }
+
+    return (
+      <div className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-between p-4 sm:p-6 select-none text-white">
+        {/* TOP BAR: Showroom Immersive Header */}
+        <div className="relative flex items-center justify-between gap-3">
+          {/* Top-Left: Back to Exterior + Model Label */}
+          <div className="pointer-events-auto flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() =>
+                onChange({
+                  cameraPreset: 'hero',
+                  cameraTrigger: state.cameraTrigger + 1,
+                  activeHotspotId: null,
+                })
+              }
+              className="flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/55 px-3.5 py-1.5 text-xs font-semibold text-white/90 backdrop-blur-md hover:bg-slate-900/80 hover:border-white/30 transition cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>{resolved.grade.shortName}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onCaptureSnapshot}
+              className="hidden sm:flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/45 px-3 py-1.5 text-xs font-medium text-white/80 backdrop-blur-md hover:bg-slate-900/75 hover:text-white transition cursor-pointer"
+              title="保存当前 4K 座舱视角截图"
+            >
+              <Camera className="w-3.5 h-3.5 text-cyan-300" />
+              <span>截图</span>
+            </button>
+          </div>
+
+          {/* Top-Center: Official-style 外观 / 内饰 Switcher */}
+          <div className="pointer-events-auto absolute left-1/2 -translate-x-1/2 flex items-center gap-6 rounded-full border border-white/12 bg-slate-950/45 px-6 py-1.5 backdrop-blur-md shadow-xl">
+            <button
+              type="button"
+              onClick={() =>
+                onChange({
+                  cameraPreset: 'hero',
+                  cameraTrigger: state.cameraTrigger + 1,
+                  activeHotspotId: null,
+                })
+              }
+              className="relative py-1 text-xs sm:text-sm font-medium text-white/65 hover:text-white transition cursor-pointer"
+            >
+              外观
+            </button>
+            <button
+              type="button"
+              className="relative py-1 text-xs sm:text-sm font-bold text-white cursor-default"
+            >
+              内饰
+              <span className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-white" />
+            </button>
+          </div>
+
+          {/* Top-Right: Interior Mode Switcher (4K 全景 / 3D 解剖 / 整车实景) */}
+          <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/15 bg-slate-950/55 p-1 backdrop-blur-md">
+            <button
+              type="button"
+              className="rounded-full bg-white text-slate-950 px-2.5 py-1 text-[11px] font-bold cursor-default"
+            >
+              4K 全景
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('interior')
+                setDockOpen(true)
+                onChange({
+                  cockpitMode: 'isolated',
+                  cameraTrigger: state.cameraTrigger + 1,
+                })
+              }}
+              className="rounded-full px-2.5 py-1 text-[11px] font-semibold text-white/75 hover:text-white hover:bg-white/10 transition cursor-pointer"
+              title="切换到 16 套独立 3D 剖面精模"
+            >
+              3D 解剖
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('interior')
+                setDockOpen(true)
+                onChange({
+                  cockpitMode: 'full',
+                  cameraTrigger: state.cameraTrigger + 1,
+                })
+              }}
+              className="hidden sm:inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold text-white/75 hover:text-white hover:bg-white/10 transition cursor-pointer"
+              title="切换到整车外壳内部 3D 视角"
+            >
+              整车实景
+            </button>
+          </div>
+        </div>
+
+        {/* BOTTOM BAR: Seat Selector (Left) + 4-Color Swatches (Center) + Controlled Zoom (Right) */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+          {/* Bottom-Left: 副驾 | 主驾 | 后排 */}
+          <div className="pointer-events-auto flex items-center rounded-xl border border-white/15 bg-slate-950/60 px-1.5 py-1 backdrop-blur-md shadow-xl">
+            {PANO_SEATS.map((seat, idx) => {
+              const active = state.panoSeatId === seat.id
+              return (
+                <div key={seat.id} className="flex items-center">
+                  {idx > 0 && <span className="h-3.5 w-px bg-white/15 mx-0.5" />}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChange({
+                        panoSeatId: seat.id,
+                        panoFov: seat.defaultFov,
+                      })
+                    }
+                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                      active
+                        ? 'bg-white/15 text-white shadow-inner'
+                        : 'text-white/60 hover:text-white'
+                    }`}
+                  >
+                    {seat.label}
+                  </button>
+                </div>
+              )
+            })}
+          </div>
+
+          {/* Bottom-Center: Circular 4-Color Interior Swatches (Xiaomi Showroom Style) */}
+          <div className="pointer-events-auto flex flex-col items-center gap-1.5">
+            <div className="flex items-center gap-3 rounded-full border border-white/15 bg-slate-950/55 px-4 py-2 backdrop-blur-md shadow-2xl">
+              {KIT_INTERIORS.map((theme) => {
+                const selected = state.interiorThemeId === theme.id
+                return (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    onClick={() => onChange({ interiorThemeId: theme.id })}
+                    title={`${theme.name} · ${theme.enName}`}
+                    className={`relative h-8 w-8 rounded-full transition-all duration-200 cursor-pointer flex items-center justify-center ${
+                      selected
+                        ? 'ring-2 ring-white ring-offset-2 ring-offset-slate-950/80 scale-110'
+                        : 'opacity-80 hover:opacity-100 hover:scale-105'
+                    }`}
+                    style={{
+                      background: `radial-gradient(circle at 35% 30%, ${theme.swatch}ff, ${theme.swatch}99 68%, #090d14 100%)`,
+                    }}
+                  >
+                    <span className="h-6 w-px bg-white/25 rotate-12" />
+                  </button>
+                )
+              })}
+            </div>
+            <span className="rounded-full bg-slate-950/55 px-3 py-0.5 text-[11px] font-medium tracking-wide text-white/90 backdrop-blur-sm">
+              {resolved.interior.name} · {activePanoSeat.label} 4K 全景
+            </span>
+          </div>
+
+          {/* Bottom-Right: Strictly Bounded FOV Zoom Controls */}
+          <div className="pointer-events-auto flex items-center gap-1 rounded-xl border border-white/15 bg-slate-950/60 p-1 backdrop-blur-md shadow-xl">
+            <button
+              type="button"
+              disabled={atMinZoom}
+              onClick={() => stepZoom(5)}
+              className="p-1.5 rounded-lg text-white/85 hover:bg-white/12 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
+              title="缩小视角"
+            >
+              <Minus className="w-3.5 h-3.5" />
+            </button>
+            <span className="telemetry-num min-w-[46px] text-center text-[11px] font-bold text-white/90">
+              {zoomRatio}×
+            </span>
+            <button
+              type="button"
+              disabled={atMaxZoom}
+              onClick={() => stepZoom(-5)}
+              className="p-1.5 rounded-lg text-white/85 hover:bg-white/12 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
+              title="放大细节"
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
+            <span className="h-4 w-px bg-white/15 mx-0.5" />
+            <button
+              type="button"
+              onClick={() => onChange({ autoRotate: !state.autoRotate })}
+              className={`p-1.5 rounded-lg transition cursor-pointer ${
+                state.autoRotate
+                  ? 'bg-orange-500 text-white'
+                  : 'text-white/75 hover:bg-white/12 hover:text-white'
+              }`}
+              title="开启/关闭 360° 慢速环视"
+            >
+              <RotateCw className={`w-3.5 h-3.5 ${state.autoRotate ? 'animate-spin' : ''}`} />
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onChange({
+                  panoFov: activePanoSeat.defaultFov,
+                  panoResetTrigger: state.panoResetTrigger + 1,
+                  autoRotate: false,
+                })
+              }
+              className="p-1.5 rounded-lg text-white/75 hover:bg-white/12 hover:text-white transition cursor-pointer"
+              title="重置当前座位视角与缩放"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-between p-4 sm:p-5 select-none">
@@ -402,6 +645,128 @@ export function PerformanceHud({
       <div className="flex flex-col lg:flex-row items-stretch lg:items-end justify-between gap-3">
         {/* Bottom-Left: Camera Presets & Native Animation Quick Controls */}
         <div className="pointer-events-auto flex flex-col gap-2">
+          {/* Dedicated Cockpit Detail Inspection Bar (shown in 环绕座舱 mode) */}
+          {state.cameraPreset === 'cockpit' && !state.customModelUrl && (
+            <div
+              className={`border rounded-2xl p-1.5 flex flex-wrap items-center gap-1 shadow-xl ${panelCls}`}
+            >
+              <div className="flex items-center gap-1 pr-1 border-r border-current/15">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onChange({
+                      cockpitMode: 'pano',
+                      cameraTrigger: state.cameraTrigger + 1,
+                    })
+                  }
+                  className={`px-2 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${chipBg}`}
+                  title="进入官方同款 4K 360° 全景座舱"
+                >
+                  4K 全景座舱
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onChange({
+                      cockpitMode: 'isolated',
+                      cameraTrigger: state.cameraTrigger + 1,
+                    })
+                  }
+                  className={`px-2 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                    isIsolatedCockpit
+                      ? 'bg-orange-500 text-white shadow'
+                      : chipBg
+                  }`}
+                  title="使用 su7-3d-kit 独立座舱精模（去外观外壳无遮挡 360° 精览）"
+                >
+                  独立座舱精模
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onChange({
+                      cockpitMode: 'full',
+                      cameraTrigger: state.cameraTrigger + 1,
+                    })
+                  }
+                  className={`px-2 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+                    state.cockpitMode === 'full'
+                      ? 'bg-cyan-500 text-slate-950 shadow'
+                      : chipBg
+                  }`}
+                  title="回到整车外壳内部视角"
+                >
+                  整车内实景
+                </button>
+              </div>
+
+              {isIsolatedCockpit && (
+                <>
+                  {COCKPIT_VIEWS.map((view) => {
+                    const active = state.cockpitViewId === view.id
+                    return (
+                      <button
+                        key={view.id}
+                        type="button"
+                        onClick={() =>
+                          onChange({
+                            cockpitViewId: view.id,
+                            cockpitHideRoof: view.showRoof
+                              ? false
+                              : view.id === 'overview'
+                                ? true
+                                : state.cockpitHideRoof,
+                            cockpitHideDoors: view.showDoors
+                              ? false
+                              : state.cockpitHideDoors,
+                            cameraTrigger: state.cameraTrigger + 1,
+                          })
+                        }
+                        title={view.desc}
+                        className={`px-2 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+                          active
+                            ? isLight
+                              ? 'bg-sky-600 text-white shadow'
+                              : 'bg-cyan-500/25 text-cyan-300 border border-cyan-400/50'
+                            : chipBg
+                        }`}
+                      >
+                        {view.label}
+                      </button>
+                    )
+                  })}
+
+                  <div className="h-4 w-px bg-current/15 mx-0.5 hidden sm:block" />
+
+                  <button
+                    type="button"
+                    onClick={() => onChange({ cockpitHideRoof: !state.cockpitHideRoof })}
+                    className={`px-2 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+                      state.cockpitHideRoof
+                        ? 'bg-amber-500/25 text-amber-300 border border-amber-400/50'
+                        : chipBg
+                    }`}
+                    title="隐藏/显示顶棚，方便俯视观察座椅与中控"
+                  >
+                    {state.cockpitHideRoof ? '已剖切顶棚' : '剖切顶棚'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onChange({ cockpitHideDoors: !state.cockpitHideDoors })}
+                    className={`px-2 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+                      state.cockpitHideDoors
+                        ? 'bg-purple-500/25 text-purple-300 border border-purple-400/50'
+                        : chipBg
+                    }`}
+                    title="隐藏/显示四门内饰板，无遮挡观察座椅与腿托"
+                  >
+                    {state.cockpitHideDoors ? '已隐门板' : '隐藏门板'}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+
           <div
             className={`border rounded-2xl p-1.5 flex flex-wrap items-center gap-1 shadow-xl ${panelCls}`}
           >
@@ -412,13 +777,17 @@ export function PerformanceHud({
                 <button
                   key={preset.id}
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
+                    if (preset.id === 'cockpit') {
+                      setActiveTab('interior')
+                      setDockOpen(true)
+                    }
                     onChange({
                       cameraPreset: preset.id,
                       cameraTrigger: state.cameraTrigger + 1,
                       activeHotspotId: null,
                     })
-                  }
+                  }}
                   className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
                     active
                       ? 'bg-cyan-500 text-slate-950 shadow-[0_0_14px_rgba(34,211,238,0.5)]'
@@ -780,26 +1149,39 @@ export function PerformanceHud({
                       <span
                         className={`text-[11px] font-semibold uppercase tracking-wider ${mutedCls}`}
                       >
-                        全座舱官方内饰主题 (KTX2)
+                        官方座舱内饰 (4K 全景 + 16 套 3D 精模)
                       </span>
                       <button
                         type="button"
                         onClick={() =>
                           onChange({
                             cameraPreset: 'cockpit',
+                            cockpitMode: 'pano',
                             cameraTrigger: state.cameraTrigger + 1,
-                            doorsOpen:
-                              state.doorsOpen === 'closed'
-                                ? 'front'
-                                : state.doorsOpen,
                             activeHotspotId: null,
                           })
                         }
                         className="px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-[11px] font-semibold hover:bg-cyan-500/30 transition cursor-pointer"
                       >
-                        开门并进入座舱精览
+                        进入 4K 沉浸座舱
                       </button>
                     </div>
+
+                    {state.cameraPreset === 'cockpit' &&
+                      isIsolatedCockpit &&
+                      interiorInfo && (
+                        <div
+                          className={`rounded-xl px-2.5 py-1.5 text-[10px] flex items-center justify-between gap-2 ${chipBg}`}
+                        >
+                          <span className="truncate font-medium">
+                            {interiorInfo.themeLabel} · {interiorInfo.equipmentLabel}
+                          </span>
+                          <span className={`telemetry-num shrink-0 ${mutedCls}`}>
+                            {interiorInfo.meshCount} 网格 ·{' '}
+                            {(interiorInfo.triangleCount / 10000).toFixed(1)}万面
+                          </span>
+                        </div>
+                      )}
 
                     <div className="grid grid-cols-2 gap-2">
                       {KIT_INTERIORS.map((theme) => {
@@ -838,6 +1220,46 @@ export function PerformanceHud({
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
+                        onClick={() => togglePackage('techComfort')}
+                        className={`rounded-xl border p-2 text-left transition cursor-pointer ${
+                          state.packages.techComfort
+                            ? 'border-cyan-400 bg-cyan-500/15'
+                            : 'border-current/10 hover:border-current/25'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-semibold">科技舒享 (HUD/麂皮)</span>
+                          {state.packages.techComfort && (
+                            <Check className="w-3.5 h-3.5 text-cyan-400" />
+                          )}
+                        </div>
+                        <div className={`text-[10px] mt-0.5 ${mutedCls}`}>
+                          56" WHUD + 仿麂皮绒顶棚
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => togglePackage('speaker25')}
+                        className={`rounded-xl border p-2 text-left transition cursor-pointer ${
+                          state.packages.speaker25
+                            ? 'border-cyan-400 bg-cyan-500/15'
+                            : 'border-current/10 hover:border-current/25'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-semibold">25 扬声器豪华音响</span>
+                          {state.packages.speaker25 && (
+                            <Check className="w-3.5 h-3.5 text-cyan-400" />
+                          )}
+                        </div>
+                        <div className={`text-[10px] mt-0.5 ${mutedCls}`}>
+                          四门金属网罩 + 顶棚天空声道
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
                         onClick={() => togglePackage('carbonSteering')}
                         className={`rounded-xl border p-2 text-left transition cursor-pointer ${
                           state.packages.carbonSteering
@@ -851,7 +1273,7 @@ export function PerformanceHud({
                             <Check className="w-3.5 h-3.5 text-orange-400" />
                           )}
                         </div>
-                        <div className={`text-[10px] mt-0.5 ${mutedCls}`}>3D 真碳纤维材质替换</div>
+                        <div className={`text-[10px] mt-0.5 ${mutedCls}`}>整车实景 3D 真碳替换</div>
                       </button>
 
                       <button
@@ -869,7 +1291,7 @@ export function PerformanceHud({
                             <Check className="w-3.5 h-3.5 text-cyan-400" />
                           )}
                         </div>
-                        <div className={`text-[10px] mt-0.5 ${mutedCls}`}>替换后排出风口面板</div>
+                        <div className={`text-[10px] mt-0.5 ${mutedCls}`}>整车实景替换后排出风口</div>
                       </button>
                     </div>
 
