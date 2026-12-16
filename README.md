@@ -1,6 +1,6 @@
-# Xiaomi SU7 3D Studio（个人学习项目）
+# Xiaomi SU7 3D Studio & 模拟驾驶（个人学习项目）
 
-基于 React、TypeScript、Three.js（React Three Fiber / Drei / Postprocessing）构建的 3D 汽车展厅与参数化选配技术学习项目，用于实践 Draco 压缩 glTF/GLB 解析、Basis Universal（KTX2）贴图解码、HDR 棚拍环境光照、PBR 清漆车漆材质校准以及多通道原生骨骼动画驱动。
+基于 React、TypeScript、Three.js（React Three Fiber / Drei / Postprocessing）与 Rapier 3D 物理引擎构建的 3D 汽车模拟驾驶与静态性能展厅技术学习项目，用于实践 Draco/Meshopt glTF/GLB 解析、Basis Universal（KTX2）贴图解码、Raycast 四轮悬架物理仿真、Web Audio 程序化电驱声浪合成以及多通道原生骨骼动画驱动。
 
 ---
 
@@ -18,6 +18,15 @@
 
 ## 功能特性
 
+### 模拟驾驶模式（默认入口，`codex/driving-simulator` 分支）
+- **Rapier 3D 四轮 Raycast 物理与 SU7 电驱特性**：真实独立四轮悬架行程、前轮随速转向、四驱扭矩分配、舒适 / 运动 / Sport+ 三档驾驶模式、`Shift` Boost 瞬时加速与充能、滑行/刹车动能回收、随速升降电动尾翼与真实下压力，以及 `Space` 手刹漂移。
+- **3 张主题开放地图 × 3 种天气时段**：赛车性能测试场（椭圆赛道、800m 弹射直道、漂移广场、绕桩锥桶与跳跃坡道）、蔚蓝海滨跨海公路（跨海斜拉桥、海湾山崖与山体隧道）、赛博霓虹都市高架（湿滑夜路、霓虹摩天楼群与高架龙门光道），支持一键切换晴空正午、黄金日落与霓虹雨夜。
+- **自由巡航 + 性能测速与漂移计分**：内置 0–100 km/h、0–200 km/h 弹射计时、100–0 m 刹停测距、实时侧滑角/连漂计分（成绩自动持久化至 `localStorage`），以及可撞飞物理锥桶和可飞跃 3D 坡道。
+- **4 视角切换与 87 万面性能优化**：支持第三人称追尾（动态速度 FOV）、引擎盖、第一人称座舱与电影侧追 4 套视角；全视角常显完整 3D 内饰（座椅/方向盘/中控大屏）并关闭内饰冗余阴影投射与紧贴车身阴影视锥，兼顾玻璃通透质感与高帧率。
+- **程序化电驱声浪与完整 HUD**：Web Audio API 实时合成双电机高频声浪、漂移胎响、风噪与碰撞反馈；配备实时 2D 雷达小地图、电驱输出/动能回收/Boost 能量条、2D 实时 G 值球与实时车库改装抽屉（与静态展厅共享选配状态）。
+- **键盘快捷键**：`W/A/S/D` 驾驶、`↑/↓/←/→` 方向键自由视角（松开自动回正）、`Space` 手刹漂移、`Shift` Boost 加速、`C` 切换视角、`M` 切换驾驶模式、`T` 切换天气时段、`L` 开关大灯、`V` 静音、`R` 重置车辆、`G` 车库改装（含双腔空气悬架升降）、`H` 快捷键说明。
+
+### 静态 3D 性能展厅（一键无缝切换）
 - **多车型版本切换**：支持 `SU7` / `SU7 Pro` / `SU7 Max` 三档预设切换，联动车身尾标、座椅标识与性能仪表参数。
 - **车身车漆与表面工艺**：8 款官方配色（卡布里蓝、赤霞红、雅灰、靛石绿、流金粉、珍珠白、霞光紫、曜石黑），叠加金属亮漆、哑光缎面、全碳纤维涂装切换。
 - **6 套真实 3D 轮毂与制动系统**：19" 钻石、20" 梅花、20" 米型、20" 锋刃、21" 双层锻造梅花、21" 运动轮毂+黑化套装，支持标准 / Brembo 四活塞卡钳与 5 色卡钳切换，四轮与通风刹车盘动态同步滚动而卡钳保持静止。
@@ -29,6 +38,7 @@
 
 - **框架**：React 18 + TypeScript 5 + Vite 6 + Tailwind CSS 4
 - **3D 引擎**：Three.js (`0.169`) + `@react-three/fiber` + `@react-three/drei` + `@react-three/postprocessing`
+- **物理引擎**：`@react-three/rapier`（Rapier 3D `DynamicRayCastVehicleController`）
 - **资产解码**：`DRACOLoader`（`/public/draco/`）+ `KTX2Loader`（`/public/basis/`）+ `RGBELoader`
 
 ## 目录结构
@@ -57,6 +67,7 @@ car-model/
 │   │   ├── CameraRig.tsx       # 平滑相机预设与热点聚焦控制
 │   │   └── PerformanceHud.tsx  # 选配工作台、版本切换与性能仪表 HUD
 │   ├── data/su7Config.ts       # 相机预设、棚拍环境与车身技术热点坐标
+│   ├── game/                   # SU7 3D 模拟驾驶（Rapier 物理车辆、3 张地图、天气特效、声浪与 HUD）
 │   ├── types/car.ts            # 应用交互状态定义
 │   └── utils/carbonTexture.ts  # 程序化碳纤维纹理生成
 └── README.md

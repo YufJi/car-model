@@ -12,6 +12,7 @@ import {
   Disc,
   DoorOpen,
   Eye,
+  Gamepad2,
   Gauge,
   Grid,
   Layers,
@@ -67,6 +68,7 @@ interface PerformanceHudProps {
   onUploadModel: (file: File) => void
   onResetModel: () => void
   onCaptureSnapshot: () => void
+  onOpenDriving?: () => void
   modelInfo: { name: string; meshCount: number } | null
   interiorInfo: InteriorModelInfo | null
   modelError: string | null
@@ -81,6 +83,7 @@ export function PerformanceHud({
   onUploadModel,
   onResetModel,
   onCaptureSnapshot,
+  onOpenDriving,
   modelInfo,
   interiorInfo,
   modelError,
@@ -206,6 +209,17 @@ export function PerformanceHud({
               <Camera className="w-3.5 h-3.5 text-cyan-300" />
               <span>截图</span>
             </button>
+            {onOpenDriving && (
+              <button
+                type="button"
+                onClick={onOpenDriving}
+                className="flex items-center gap-1.5 rounded-full border border-orange-400/50 bg-orange-500/25 px-3 py-1.5 text-xs font-bold text-orange-100 backdrop-blur-md hover:bg-orange-500/40 transition cursor-pointer"
+                title="返回 SU7 模拟驾驶游戏"
+              >
+                <Gamepad2 className="w-3.5 h-3.5 text-orange-300" />
+                <span>模拟试驾</span>
+              </button>
+            )}
           </div>
 
           {/* Top-Center: Official-style 外观 / 内饰 Switcher */}
@@ -478,6 +492,17 @@ export function PerformanceHud({
 
           {/* Quick Action Pills */}
           <div className="flex flex-wrap items-center gap-1.5">
+            {onOpenDriving && (
+              <button
+                type="button"
+                onClick={onOpenDriving}
+                className="border border-orange-400/60 bg-gradient-to-r from-orange-500/90 to-amber-500/90 text-white rounded-xl px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 shadow-[0_0_18px_rgba(249,115,22,0.35)] hover:from-orange-500 hover:to-amber-400 transition cursor-pointer"
+                title="带着当前选配进入 SU7 模拟驾驶"
+              >
+                <Gamepad2 className="w-3.5 h-3.5" />
+                <span>模拟试驾</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={onCaptureSnapshot}
