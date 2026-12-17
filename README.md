@@ -18,7 +18,7 @@
 
 ## 功能特性
 
-### 模拟驾驶模式（默认入口）
+### 模拟驾驶模式（展厅一键进入）
 - **Rapier 3D 四轮 Raycast 物理与 SU7 电驱特性**：真实独立四轮悬架行程、前轮随速转向、四驱扭矩分配、舒适 / 运动 / Sport+ 三档驾驶模式、`Shift` Boost 瞬时加速与充能、滑行/刹车动能回收、随速升降电动尾翼与真实下压力，以及 `Space` 手刹漂移。
 - **3 张主题开放地图 × 3 种天气时段**：GP 性能测试场（1.08km 起伏 GP 回路、372m 发车直道、高速 S 弯、4m 高程起伏、双顶点西端发卡弯、漂移广场、绕桩锥桶与飞跃坡道）、蔚蓝海滨跨海公路（跨海斜拉桥、海湾山崖与山体隧道）、赛博霓虹都市高架（湿滑夜路、霓虹摩天楼群与高架龙门光道），支持一键切换晴空正午、黄金日落与霓虹雨夜。
   - GP 性能测试场集成 **Poly Haven（CC0 公共领域授权）** 实拍 1K PBR 赛道材质（`asphalt_track`、`asphalt_pit_lane`、`grass_ground`、`bicolour_gravel`、`concrete_floor_02`）与扫描 3D 赛道模型（`concrete_road_barrier_02` 混凝土防撞墙、`old_tyre` FIA 防撞轮胎墙、`street_lamp_02` 维修区壁灯），纯数据层 `trackData.ts` 与 Three.js 几何层 `trackSpline.ts` 解耦，自动生成路面 Trimesh 碰撞、3D 倾斜路肩、FIA 红白路肩、弯道外侧砂石缓冲区、白线、防撞墩与发卡弯轮胎墙。
@@ -28,13 +28,13 @@
 - **GP 三圈竞速、分段计时与幽灵车**：GP 性能测试场内置 3 圈计时赛，跨过起跑线自动开始计时，实时记录 S1 / S2 / S3 分段成绩与个人最佳分段；驶入砂石/草坪或切弯抄近道会判定本圈无效；有效最快圈以 20Hz 录制并持久化至 `localStorage`，之后以全息青蓝色低模 SU7 幽灵车同场回放，可在顶部计时条一键开关（幽灵 ON/OFF），完赛后展示总用时与最快圈。
 - **6 辆 AI 赛车编队与实时排名**：6 辆不同涂装的程序化低模 SU7（约 400 面/辆）按 GP 赛车线与曲率速度曲线自动驾驶，具备入弯刹车、出弯加速、发车格保持/并入赛车线、前车避让与超车逻辑，并带运动学碰撞体；右上角实时显示 7 车排名与差距，可与 AI 同场竞速（按 `R` 重置发车格）。
 - **纯 TypeScript 引擎内核 + Web Worker 仿真线程（`src/engine/`）**：`GameWorld` 统一驱动固定时间步（1/60s）、圈速/分段/幽灵车与 AI 编队仿真；`WorkerGameWorld` 通过 `sim.worker.ts` 将仿真迁移到独立 Web Worker，主线程专注 Rapier 物理与渲染，并以 60Hz 快照插值实现 120Hz 平滑渲染；当浏览器不支持 Worker 或 Worker 异常时自动回退到主线程本地 `GameWorld`，不中断驾驶。
-- **生产分包与按需加载**：`vite.config.ts` 通过 `manualChunks` 将 React、Three.js、R3F、Postprocessing 与 Rapier 独立拆包；物理场景 `DrivingStage` 与静态展厅 `ShowroomExperience` 均使用 `React.lazy` 按需加载，2.08 MB 的 Rapier 不阻塞首屏且展厅模式完全不下载，入口 chunk 从 3.70 MB 降至约 112 kB。
+- **生产分包与按需加载**：`vite.config.ts` 通过 `manualChunks` 将 React、Three.js、R3F、Postprocessing 与 Rapier 独立拆包；静态展厅 `ShowroomExperience` 作为默认入口立即加载，驾驶模拟器 `DrivingSimulator`（含懒加载物理阶段 `DrivingStage`）按需加载，2.08 MB 的 Rapier 仅在进入驾驶时下载，展厅模式完全不加载。
 - **自由巡航 + 性能测速与漂移计分**：内置 0–100 km/h、0–200 km/h 弹射计时、100–0 m 刹停测距、实时侧滑角/连漂计分（成绩自动持久化至 `localStorage`），以及可撞飞物理锥桶和可飞跃 3D 坡道。
 - **4 视角切换与 87 万面渲染优化**：支持第三人称追尾（动态速度 FOV）、引擎盖、第一人称座舱与电影侧追 4 套视角；全视角保留完整 3D 内饰（座椅/方向盘/中控大屏）。驾驶模式使用单网格低模阴影代理替代高模阴影通道，AI 车队静态件合并与轮毂 / 轮胎实例化，GP 赛道的围栏、灯塔、车库、看台与龙门架全部实例化并合并碰撞体；F3 实测追尾视角由约 900 Draw Calls / 1.77M 三角形降至约 500 / 1.20M，最高画质下可达 120 FPS。
 - **程序化电驱声浪与完整 HUD**：Web Audio API 实时合成双电机高频声浪、漂移胎响、风噪、砂石/草坪/路肩接触噪声与碰撞反馈；配备实时 2D 雷达小地图、路面与抓地力状态条、电驱输出/动能回收/Boost 能量条、2D 实时 G 值球与实时车库改装抽屉（与静态展厅共享选配状态）。
 - **键盘快捷键**：`W/A/S/D` 驾驶、`↑/↓/←/→` 方向键自由视角（松开自动回正）、`Space` 手刹漂移、`Shift` Boost 加速、`C` 切换视角、`M` 切换驾驶模式、`T` 切换天气时段、`L` 开关大灯、`V` 静音、`R` 重置车辆、`G` 车库改装（含双腔空气悬架升降）、`H` 快捷键说明、`F3` 性能监视器与画质档位。
 
-### 静态 3D 性能展厅（一键无缝切换）
+### 静态 3D 性能展厅（默认入口）
 - **多车型版本切换**：支持 `SU7` / `SU7 Pro` / `SU7 Max` 三档预设切换，联动车身尾标、座椅标识与性能仪表参数。
 - **车身车漆与表面工艺**：8 款官方配色（卡布里蓝、赤霞红、雅灰、靛石绿、流金粉、珍珠白、霞光紫、曜石黑），叠加金属亮漆、哑光缎面、全碳纤维涂装切换。
 - **6 套真实 3D 轮毂与制动系统**：19" 钻石、20" 梅花、20" 米型、20" 锋刃、21" 双层锻造梅花、21" 运动轮毂+黑化套装，支持标准 / Brembo 四活塞卡钳与 5 色卡钳切换，四轮与通风刹车盘动态同步滚动而卡钳保持静止。
@@ -51,9 +51,9 @@
 
 ## 构建与分包
 
-- **生产构建产物**：主入口 `index` 约 112 kB（gzip 35 kB），原单包 3.70 MB（gzip 1.24 MB）；首屏静态依赖（入口 + React / Three / R3F / Postprocessing）合计约 1.44 MB（gzip 415 kB）。
-- **物理阶段按需加载**：`DrivingStage`（约 72 kB）承载 Rapier 物理、地图、车辆与 AI，进入驾驶场景后加载并显示独立加载提示，其中 `vendor-rapier` 约 2.08 MB（gzip 769 kB）独立缓存。
-- **展厅按需加载**：`ShowroomExperience`（约 78 kB）仅在首次打开静态展厅时加载，且不下载 Rapier；`assembler`（约 23 kB）为驾驶与展厅共享的按需 chunk。
+- **生产构建产物**：主入口 `index` 约 117 kB（gzip 34 kB），原单包 3.70 MB（gzip 1.24 MB）；首屏静态依赖（入口 + React / Three / R3F / Postprocessing）合计约 1.45 MB（gzip 414 kB）。
+- **驾驶按需加载**：`DrivingSimulator`（约 99 kB）与 `DrivingStage`（约 77 kB）承载 HUD、环境、Rapier 物理、地图、车辆与 AI，点击「模拟试驾」后加载并显示独立加载提示，其中 `vendor-rapier` 约 2.08 MB（gzip 769 kB）独立缓存。
+- **默认静态展厅**：`ShowroomExperience` 作为默认入口随 `index` 直接加载，不下载 `DrivingSimulator`、`DrivingStage` 与 `vendor-rapier`。
 - **仿真 Worker**：`sim.worker` 约 18 kB，仅包含纯 TS 引擎与赛道数据，不包含 Three.js。
 
 ## 目录结构
@@ -73,7 +73,7 @@ car-model/
 │       └── su7-pano/           # 12 张 4096×2048 4K 360° 座舱全景 WebP 贴图
 ├── src/
 │   ├── App.tsx                 # 应用壳：模式切换与共享车辆配置状态
-│   ├── ShowroomExperience.tsx  # 静态 3D 展厅（React.lazy 按需加载）
+│   ├── ShowroomExperience.tsx  # 静态 3D 展厅（默认入口）
 │   ├── kit/
 │   │   ├── types.ts            # 选配数据包与规则类型定义
 │   │   ├── configEngine.ts     # 车型预设、选配规则解析与外观签名

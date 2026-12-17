@@ -1,10 +1,12 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { DrivingSimulator } from './game/DrivingSimulator'
+import ShowroomExperience from './ShowroomExperience'
 import { DEFAULT_CAR_STATE, type CarViewerState } from './types/car'
 
 type AppMode = 'game' | 'showroom'
 
-const ShowroomExperience = lazy(() => import('./ShowroomExperience'))
+const DrivingSimulator = lazy(() =>
+  import('./game/DrivingSimulator').then((m) => ({ default: m.DrivingSimulator })),
+)
 
 function ModeLoading({ label }: { label: string }) {
   return (
@@ -18,7 +20,7 @@ function ModeLoading({ label }: { label: string }) {
 }
 
 export default function App() {
-  const [appMode, setAppMode] = useState<AppMode>('game')
+  const [appMode, setAppMode] = useState<AppMode>('showroom')
   const [state, setState] = useState<CarViewerState>(DEFAULT_CAR_STATE)
   const objectUrlRef = useRef<string | null>(null)
 
@@ -60,25 +62,33 @@ export default function App() {
     }
   }, [])
 
-  if (appMode === 'game') {
-    return (
-      <DrivingSimulator
-        carState={state}
-        onPatchCar={handlePatch}
-        onOpenShowroom={() => setAppMode('showroom')}
-      />
-    )
-  }
-
   return (
-    <Suspense fallback={<ModeLoading label="正在加载静态 3D 展厅..." />}>
-      <ShowroomExperience
-        carState={state}
-        onPatchCar={handlePatch}
-        onUploadModel={handleUploadModel}
-        onResetModel={handleResetModel}
-        onOpenDriving={() => setAppMode('game')}
-      />
+    <Suspense
+      fallback={
+        <ModeLoading
+          label={
+            appMode === 'game'
+              ? '正在加载模拟驾驶场景...'
+              : '正在加载静态 3D 展厅...'
+          }
+        />
+      }
+    >
+      {appMode === 'game' ? (
+        <DrivingSimulator
+          carState={state}
+          onPatchCar={handlePatch}
+          onOpenShowroom={() => setAppMode('showroom')}
+        />
+      ) : (
+        <ShowroomExperience
+          carState={state}
+          onPatchCar={handlePatch}
+          onUploadModel={handleUploadModel}
+          onResetModel={handleResetModel}
+          onOpenDriving={() => setAppMode('game')}
+        />
+      )}
     </Suspense>
   )
 }
