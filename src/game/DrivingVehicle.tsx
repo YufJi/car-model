@@ -29,6 +29,12 @@ import {
   type WeatherMood,
 } from './types'
 import type { Su7SoundEngine } from './soundEngine'
+import { SURFACE_SPECS, type SurfaceKind } from './surfaces'
+import type { RaceWorld } from '../engine/GameWorld'
+import {
+  getSu7ShadowOnlyMaterial,
+  getSu7ShadowProxyGeometry,
+} from './Su7LodCar'
 
 interface DrivingVehicleProps {
   carState: CarViewerState
@@ -36,6 +42,9 @@ interface DrivingVehicleProps {
   cameraId: DriveCameraId
   weatherMood: WeatherMood
   headlightsOn: boolean
+  resolveSurface: (x: number, z: number) => SurfaceKind
+  gameWorld: RaceWorld
+  raceEnabled: boolean
   spawnPosition: [number, number, number]
   spawnRotationY: number
   resetTrigger: number
@@ -70,6 +79,9 @@ export function DrivingVehicle({
   cameraId,
   weatherMood,
   headlightsOn,
+  resolveSurface,
+  gameWorld,
+  raceEnabled,
   spawnPosition,
   spawnRotationY,
   resetTrigger,
@@ -98,6 +110,12 @@ export function DrivingVehicle({
   )
   const modeSpecRef = useRef(modeSpec)
   modeSpecRef.current = modeSpec
+
+  const resolveSurfaceRef = useRef(resolveSurface)
+  resolveSurfaceRef.current = resolveSurface
+  const raceEnabledRef = useRef(raceEnabled)
+  raceEnabledRef.current = raceEnabled
+  const physicsStepRef = useRef(0)
 
   const suspensionSpec = useMemo(
     () => getSuspensionSpec(carState.suspensionMode),
@@ -158,6 +176,8 @@ export function DrivingVehicle({
   const tmpDesiredCam = useMemo(() => new THREE.Vector3(), [])
   const tmpDesiredLook = useMemo(() => new THREE.Vector3(), [])
   const tmpEuler = useMemo(() => new THREE.Euler(0, 0, 0, 'YXZ'), [])
+  const shadowProxyGeo = useMemo(() => getSu7ShadowProxyGeometry(), [])
+  const shadowProxyMat = useMemo(() => getSu7ShadowOnlyMaterial(), [])
 
   // Headlight spot targets mounted in chassis local space
   const headlampTargetL = useMemo(() => {
@@ -197,6 +217,7 @@ export function DrivingVehicle({
           carState.paintFinish,
         )
         asm.setDrivingPerformanceMode(false, true)
+        asm.setHighPolyShadows(false)
         asm.setLightStates(headlightsOn, true, false)
         setAssembler(asm)
         setLoading(false)
@@ -222,6 +243,7 @@ export function DrivingVehicle({
       carState.paintFinish,
     )
     assembler.setDrivingPerformanceMode(false, true)
+    assembler.setHighPolyShadows(false)
   }, [assembler, styleSignature, resolved.paint.materialKey, resolved.styleKeys, carState.paintFinish])
 
   // Reset free-look offsets when switching driving cameras
@@ -273,6 +295,7 @@ export function DrivingVehicle({
   // 3. Respawn / Reset car position cleanly when map changes or R is pressed
   useEffect(() => {
     const body = bodyRef.current
+    gameWorld.resetSession()
     if (!body) return
     body.setTranslation(
       { x: spawnPosition[0], y: spawnPosition[1], z: spawnPosition[2] },
@@ -297,6 +320,11 @@ export function DrivingVehicle({
     telemetryRef.current.launchElapsedSec = 0
     telemetryRef.current.driftScoreCurrent = 0
     telemetryRef.current.driftComboSec = 0
+    telemetryRef.current.surface = 'asphalt'
+    telemetryRef.current.surfaceGrip = 1
+    telemetryRef.current.surfaceRumble = 0
+    telemetryRef.current.dustIntensity = 0
+    physicsStepRef.current = 0
 
     const cosR = Math.cos(spawnRotationY)
     const sinR = Math.sin(spawnRotationY)
@@ -310,10 +338,11 @@ export function DrivingVehicle({
       spawnPosition[1] + 0.9,
       spawnPosition[2] - sinR * 2,
     )
-  }, [spawnPosition, spawnRotationY, resetTrigger, telemetryRef])
+  }, [gameWorld, spawnPosition, spawnRotationY, resetTrigger, telemetryRef])
 
   // 4. Physics step: Rapier Raycast Vehicle + SU7 AWD/Regen/Boost/Wing Downforce/Drift
   useBeforePhysicsStep(() => {
+    const stepStartMs = performance.now()
     const body = bodyRef.current
     const vc = vehicleRef.current
     if (!body || !vc) return
@@ -359,6 +388,51 @@ export function DrivingVehicle({
     const lateralSpeedMs = tmpVel.dot(tmpRight)
     const speedMs = Math.hypot(lv.x, lv.z)
     const speedKmh = speedMs * 3.6
+
+    // 5-point surface sampling (center + 4 wheel footprints) for authentic track-surface physics
+    const sampleSurface = resolveSurfaceRef.current
+    const samplePoints: Array<[number, number]> = [
+      [tmpPos.x, tmpPos.z],
+      [
+        tmpPos.x + tmpFwd.x * 1.54 - tmpRight.x * 0.84,
+        tmpPos.z + tmpFwd.z * 1.54 - tmpRight.z * 0.84,
+      ],
+      [
+        tmpPos.x + tmpFwd.x * 1.54 + tmpRight.x * 0.84,
+        tmpPos.z + tmpFwd.z * 1.54 + tmpRight.z * 0.84,
+      ],
+      [
+        tmpPos.x - tmpFwd.x * 1.45 - tmpRight.x * 0.84,
+        tmpPos.z - tmpFwd.z * 1.45 - tmpRight.z * 0.84,
+      ],
+      [
+        tmpPos.x - tmpFwd.x * 1.45 + tmpRight.x * 0.84,
+        tmpPos.z - tmpFwd.z * 1.45 + tmpRight.z * 0.84,
+      ],
+    ]
+    const surfaceSeverity: Record<SurfaceKind, number> = {
+      gravel: 4,
+      grass: 3,
+      curb: 2,
+      asphalt: 1,
+      concrete: 0,
+    }
+    let surfaceKind: SurfaceKind = 'asphalt'
+    let severity = -1
+    for (let i = 0; i < samplePoints.length; i++) {
+      const [sx, sz] = samplePoints[i]
+      const kind = sampleSurface(sx, sz)
+      const sev = surfaceSeverity[kind]
+      if (sev > severity) {
+        severity = sev
+        surfaceKind = kind
+      }
+    }
+    const surfaceSpec = SURFACE_SPECS[surfaceKind]
+    const onCurb = surfaceKind === 'curb' && speedMs > 1.5
+    const surfaceRumble = onCurb ? Math.min(1, (speedMs / 22) * surfaceSpec.rumble) : 0
+    const dustIntensity =
+      speedMs > 3 ? Math.min(1, (speedMs / 15) * surfaceSpec.dust) : 0
 
     // Boost charge & surge
     const wantsBoost = input.boost && input.forward && tel.boostCharge > 0.04
@@ -437,9 +511,10 @@ export function DrivingVehicle({
 
     // Handbrake drift tuning
     const handbraking = input.handbrake
-    const rearGrip = handbraking ? 0.92 : 3.25
-    vc.setWheelFrictionSlip(0, 3.55)
-    vc.setWheelFrictionSlip(1, 3.55)
+    const gripMult = surfaceSpec.grip
+    const rearGrip = (handbraking ? 0.92 : 3.25) * gripMult
+    vc.setWheelFrictionSlip(0, 3.55 * gripMult)
+    vc.setWheelFrictionSlip(1, 3.55 * gripMult)
     vc.setWheelFrictionSlip(2, rearGrip)
     vc.setWheelFrictionSlip(3, rearGrip)
 
@@ -453,6 +528,7 @@ export function DrivingVehicle({
     }
 
     // Distribute AWD torque: 44% front / 56% rear for dynamic sports balance
+    engineF *= surfaceSpec.traction
     vc.setWheelEngineForce(0, engineF * 0.44)
     vc.setWheelEngineForce(1, engineF * 0.44)
     vc.setWheelEngineForce(2, handbraking ? 0 : engineF * 0.56)
@@ -462,6 +538,32 @@ export function DrivingVehicle({
     vc.setWheelBrake(1, brakeF)
     vc.setWheelBrake(2, rearBrakeF)
     vc.setWheelBrake(3, rearBrakeF)
+
+    // Surface rolling resistance & lateral scrub (gravel traps & grass kill speed realistically)
+    if (speedMs > 0.25) {
+      const drag = surfaceSpec.rollingDrag
+      const sideDamp = surfaceSpec.sideDamp
+      if (drag > 0 || sideDamp > 0) {
+        const massApprox = 1850
+        const dragK = drag * massApprox * dt
+        const sideK = sideDamp * massApprox * dt
+        body.applyImpulse(
+          {
+            x: -tmpVel.x * dragK - tmpRight.x * lateralSpeedMs * sideK,
+            y: 0,
+            z: -tmpVel.z * dragK - tmpRight.z * lateralSpeedMs * sideK,
+          },
+          true,
+        )
+      }
+    }
+
+    // High-frequency chassis rumble when clipping FIA curbs at speed
+    physicsStepRef.current++
+    if (surfaceRumble > 0.02) {
+      const jitter = Math.sin(physicsStepRef.current * 2.65) * 1800 * surfaceRumble * dt
+      body.applyImpulse({ x: 0, y: jitter, z: 0 }, true)
+    }
 
     // Aerodynamic drag & active electric spoiler downforce
     const wingTarget = speedKmh >= 140 || boostActive ? 1.0 : speedKmh >= 60 ? 0.55 : 0.0
@@ -679,6 +781,10 @@ export function DrivingVehicle({
     tel.posZ = pos.z
     tel.headingRad = tmpEuler.y
     tel.airborne = contacts === 0
+    tel.surface = surfaceKind
+    tel.surfaceGrip = surfaceSpec.grip
+    tel.surfaceRumble = surfaceRumble
+    tel.dustIntensity = dustIntensity
 
     // Update Web Audio engine
     const slipAudio = drifting
@@ -693,7 +799,32 @@ export function DrivingVehicle({
       boostActive,
       slipIntensity: slipAudio,
       driveMode,
+      surface: surfaceKind,
+      surfaceRumble,
     })
+
+    // Fixed-step pure TS game world: lap timing, sectors, ghost recording & AI field
+    if (raceEnabledRef.current) {
+      gameWorld.step(dt, {
+        x: tmpPos.x,
+        y: tmpPos.y,
+        z: tmpPos.z,
+        yaw: tmpEuler.y,
+        speedKmh,
+        surface: surfaceKind,
+      })
+      const raceEvents = gameWorld.consumeEvents()
+      for (let i = 0; i < raceEvents.length; i++) {
+        const ev = raceEvents[i]
+        tel.bannerText = ev.text
+        tel.bannerSub = ev.sub ?? null
+        tel.bannerUntilMs = performance.now() + (ev.durationMs ?? 2600)
+        if (ev.chime) soundEngine.playChime(ev.chime)
+      }
+    }
+
+    const stepDurMs = performance.now() - stepStartMs
+    tel.physicsMs = THREE.MathUtils.lerp(tel.physicsMs, stepDurMs, 0.2)
   })
 
   // 5. Render-frame visual sync (wheels, wing, lights, 4 cameras, FPS meter)
@@ -706,30 +837,35 @@ export function DrivingVehicle({
     fpsAccumRef.current.time += delta
     if (fpsAccumRef.current.time >= 0.5) {
       tel.fps = Math.round(fpsAccumRef.current.frames / fpsAccumRef.current.time)
+      tel.frameTimeMs = Number(((fpsAccumRef.current.time / Math.max(1, fpsAccumRef.current.frames)) * 1000).toFixed(1))
       fpsAccumRef.current.frames = 0
       fpsAccumRef.current.time = 0
     }
 
     // Update SU7 visual model parts
     if (assembler) {
+      const curbRumble = tel.surface === 'curb' ? tel.surfaceRumble : 0
+      const rumblePhase = performance.now() * 0.088
+      const jitterAt = (i: number) =>
+        curbRumble > 0.01 ? Math.sin(rumblePhase + i * 1.7) * 0.013 * curbRumble : 0
       assembler.setWheelDynamics({
         fl: {
-          suspensionOffsetY: wheelSuspRef.current[0],
+          suspensionOffsetY: wheelSuspRef.current[0] + jitterAt(0),
           steerRad: steerAngleRef.current,
           spinRad: wheelSpinRef.current[0],
         },
         fr: {
-          suspensionOffsetY: wheelSuspRef.current[1],
+          suspensionOffsetY: wheelSuspRef.current[1] + jitterAt(1),
           steerRad: steerAngleRef.current,
           spinRad: wheelSpinRef.current[1],
         },
         rl: {
-          suspensionOffsetY: wheelSuspRef.current[2],
+          suspensionOffsetY: wheelSuspRef.current[2] + jitterAt(2),
           steerRad: 0,
           spinRad: wheelSpinRef.current[2],
         },
         rr: {
-          suspensionOffsetY: wheelSuspRef.current[3],
+          suspensionOffsetY: wheelSuspRef.current[3] + jitterAt(3),
           steerRad: 0,
           spinRad: wheelSpinRef.current[3],
         },
@@ -978,6 +1114,13 @@ export function DrivingVehicle({
 
       <group ref={chassisVisualRef}>
         {assembler && <primitive object={assembler.root} />}
+        {assembler && (
+          <mesh
+            geometry={shadowProxyGeo}
+            material={shadowProxyMat}
+            castShadow
+          />
+        )}
       </group>
 
       {loading && !assembler && (

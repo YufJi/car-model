@@ -1,9 +1,79 @@
 import type { SuspensionMode } from '../types/car'
+import type { SurfaceKind } from './surfaces'
 
 export type GameMapId = 'proving-ground' | 'coastal-highway' | 'cyber-city'
 export type WeatherMood = 'day' | 'sunset' | 'night'
 export type DriveMode = 'comfort' | 'sport' | 'sport-plus'
 export type DriveCameraId = 'chase' | 'hood' | 'cockpit' | 'cinematic'
+export type QualityPresetId = 'low' | 'medium' | 'high'
+
+export interface QualityPresetSpec {
+  id: QualityPresetId
+  label: string
+  desc: string
+  dpr: [number, number]
+  shadowMapSize: number
+  bloom: boolean
+  treeDensity: number
+  rainCount: number
+}
+
+export const QUALITY_PRESETS: QualityPresetSpec[] = [
+  {
+    id: 'low',
+    label: '流畅',
+    desc: '1x DPR · 512 阴影 · 关闭 Bloom',
+    dpr: [1, 1],
+    shadowMapSize: 512,
+    bloom: false,
+    treeDensity: 0.45,
+    rainCount: 100,
+  },
+  {
+    id: 'medium',
+    label: '均衡',
+    desc: '1.35x DPR · 1024 阴影 · Bloom',
+    dpr: [1, 1.35],
+    shadowMapSize: 1024,
+    bloom: true,
+    treeDensity: 0.75,
+    rainCount: 180,
+  },
+  {
+    id: 'high',
+    label: '极致',
+    desc: '1.75x DPR · 1536 阴影 · 全特效',
+    dpr: [1, 1.75],
+    shadowMapSize: 1536,
+    bloom: true,
+    treeDensity: 1.0,
+    rainCount: 240,
+  },
+]
+
+export function getQualityPreset(id: QualityPresetId): QualityPresetSpec {
+  return QUALITY_PRESETS.find((q) => q.id === id) ?? QUALITY_PRESETS[2]
+}
+
+const QUALITY_STORAGE_KEY = 'su7-driving-sim-quality-v1'
+
+export function loadQualityPreset(): QualityPresetId {
+  try {
+    const raw = localStorage.getItem(QUALITY_STORAGE_KEY)
+    if (raw === 'low' || raw === 'medium' || raw === 'high') return raw
+  } catch {
+    // ignore
+  }
+  return 'high'
+}
+
+export function saveQualityPreset(id: QualityPresetId): void {
+  try {
+    localStorage.setItem(QUALITY_STORAGE_KEY, id)
+  } catch {
+    // ignore
+  }
+}
 
 export interface DriveModeSpec {
   id: DriveMode
@@ -195,7 +265,17 @@ export interface LiveTelemetry {
   bannerText: string | null
   bannerSub: string | null
   bannerUntilMs: number
+  surface: SurfaceKind
+  surfaceGrip: number
+  surfaceRumble: number
+  dustIntensity: number
   fps: number
+  frameTimeMs: number
+  physicsMs: number
+  drawCalls: number
+  triangles: number
+  geometries: number
+  textures: number
 }
 
 const RECORDS_STORAGE_KEY = 'su7-driving-sim-records-v1'
@@ -279,6 +359,16 @@ export function createInitialTelemetry(): LiveTelemetry {
     bannerText: null,
     bannerSub: null,
     bannerUntilMs: 0,
+    surface: 'asphalt',
+    surfaceGrip: 1,
+    surfaceRumble: 0,
+    dustIntensity: 0,
     fps: 60,
+    frameTimeMs: 16.6,
+    physicsMs: 0.8,
+    drawCalls: 0,
+    triangles: 0,
+    geometries: 0,
+    textures: 0,
   }
 }

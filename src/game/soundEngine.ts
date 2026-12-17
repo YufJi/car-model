@@ -1,4 +1,5 @@
 import type { DriveMode } from './types'
+import type { SurfaceKind } from './surfaces'
 
 /**
  * Procedural Web Audio synthesizer for Xiaomi SU7 electric dual-motor soundscape:
@@ -19,6 +20,8 @@ export class Su7SoundEngine {
   private tireFilter: BiquadFilterNode | null = null
   private windGain: GainNode | null = null
   private windFilter: BiquadFilterNode | null = null
+  private surfaceGain: GainNode | null = null
+  private surfaceFilter: BiquadFilterNode | null = null
   private muted = false
   private started = false
 
@@ -130,6 +133,23 @@ export class Su7SoundEngine {
     this.windFilter = windFilter
     this.windGain = windGain
 
+    // 4. Surface contact noise (gravel crunch / grass / FIA curb rumble)
+    const surfaceSrc = ctx.createBufferSource()
+    surfaceSrc.buffer = noiseBuf
+    surfaceSrc.loop = true
+    const surfaceFilter = ctx.createBiquadFilter()
+    surfaceFilter.type = 'lowpass'
+    surfaceFilter.frequency.value = 420
+    surfaceFilter.Q.value = 0.8
+    const surfaceGain = ctx.createGain()
+    surfaceGain.gain.value = 0
+    surfaceSrc.connect(surfaceFilter)
+    surfaceFilter.connect(surfaceGain)
+    surfaceGain.connect(master)
+    surfaceSrc.start()
+    this.surfaceFilter = surfaceFilter
+    this.surfaceGain = surfaceGain
+
     this.started = true
   }
 
@@ -147,6 +167,8 @@ export class Su7SoundEngine {
     boostActive: boolean
     slipIntensity: number
     driveMode: DriveMode
+    surface?: SurfaceKind
+    surfaceRumble?: number
   }): void {
     if (!this.started || !this.ctx || this.ctx.state !== 'running') return
     const now = this.ctx.currentTime
@@ -189,6 +211,27 @@ export class Su7SoundEngine {
     const windVol = Math.min(0.26, speedRatio * speedRatio * 0.22)
     this.windGain?.gain.setTargetAtTime(windVol, now, 0.08)
     this.windFilter?.frequency.setTargetAtTime(240 + speedRatio * 750, now, 0.08)
+
+    // Surface contact audio
+    const surface = params.surface ?? 'asphalt'
+    const rumble = params.surfaceRumble ?? 0
+    let surfVol = 0.012 + speedRatio * 0.018
+    let surfFreq = 360
+    if (surface === 'gravel') {
+      surfVol = Math.min(0.3, 0.03 + speedRatio * 0.32)
+      surfFreq = 520 + speedRatio * 420
+    } else if (surface === 'grass') {
+      surfVol = Math.min(0.16, 0.02 + speedRatio * 0.15)
+      surfFreq = 240 + speedRatio * 180
+    } else if (surface === 'curb') {
+      surfVol = Math.min(0.34, rumble * (0.16 + speedRatio * 0.34))
+      surfFreq = 125 + rumble * 70
+    } else if (surface === 'concrete') {
+      surfVol = 0.014 + speedRatio * 0.022
+      surfFreq = 320
+    }
+    this.surfaceGain?.gain.setTargetAtTime(surfVol, now, 0.04)
+    this.surfaceFilter?.frequency.setTargetAtTime(surfFreq, now, 0.05)
   }
 
   public playImpact(strength = 0.6): void {

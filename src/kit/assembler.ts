@@ -69,6 +69,7 @@ export class Su7KitAssembler {
   private activeRearTyreKey = ''
   private internalGroup: THREE.Object3D | null = null
   private groundShadowNode: THREE.Object3D | null = null
+  private defaultCastShadow = new WeakMap<THREE.Mesh, boolean>()
   private hideInteriorForPerf = false
   private hideGroundShadow = false
   private steeringWheelPivot: THREE.Group | null = null
@@ -752,6 +753,15 @@ export class Su7KitAssembler {
     }
     if (this.groundShadowNode) {
       this.groundShadowNode.visible = !hideGroundShadow
+    }
+  }
+
+  public setHighPolyShadows(enabled: boolean): void {
+    for (const mesh of this.allMeshes) {
+      if (!this.defaultCastShadow.has(mesh)) {
+        this.defaultCastShadow.set(mesh, mesh.castShadow)
+      }
+      mesh.castShadow = enabled ? (this.defaultCastShadow.get(mesh) ?? false) : false
     }
   }
 

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import { useGLTF } from '@react-three/drei'
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
@@ -14,6 +14,8 @@ export interface TireWallPlacement {
   /** Center X, Z of a continuous tire barrier segment */
   x: number
   z: number
+  /** Base elevation Y (defaults to 0) */
+  y?: number
   rotationY: number
   /** Number of tire columns side-by-side along local X */
   columns: number
@@ -49,7 +51,7 @@ export function InstancedConcreteBarriers({
   items: BarrierPlacement[]
 }) {
   const gltf = useGLTF(
-    publicAsset('assets/circuit/models/concrete_road_barrier_02/concrete_road_barrier_02.gltf'),
+    publicAsset('assets/circuit/models-opt/concrete_road_barrier_02.glb'),
   )
   const meshRef = useRef<THREE.InstancedMesh>(null)
 
@@ -112,7 +114,7 @@ export function InstancedConcreteBarriers({
  * FIA safety tire barriers with elastic rubber Rapier colliders.
  */
 export function InstancedTireWalls({ walls }: { walls: TireWallPlacement[] }) {
-  const gltf = useGLTF(publicAsset('assets/circuit/models/old_tyre/old_tyre.gltf'))
+  const gltf = useGLTF(publicAsset('assets/circuit/models-opt/old_tyre.glb'))
   const meshRef = useRef<THREE.InstancedMesh>(null)
   const sourceMesh = useMemo(() => extractFirstMesh(gltf.scene), [gltf.scene])
 
@@ -147,7 +149,7 @@ export function InstancedTireWalls({ walls }: { walls: TireWallPlacement[] }) {
         for (let r = 0; r < rows; r++) {
           list.push({
             x: wx,
-            y: tireHeight * 0.5 + r * tireHeight * 0.96,
+            y: (wall.y ?? 0) + tireHeight * 0.5 + r * tireHeight * 0.96,
             z: wz,
             yaw: (c * 1.1 + r * 0.7) % (Math.PI * 2),
             color: tint,
@@ -204,7 +206,7 @@ export function InstancedTireWalls({ walls }: { walls: TireWallPlacement[] }) {
             key={idx}
             type="fixed"
             colliders={false}
-            position={[wall.x, 0, wall.z]}
+            position={[wall.x, wall.y ?? 0, wall.z]}
             rotation={[0, wall.rotationY, 0]}
           >
             <CuboidCollider
@@ -224,7 +226,7 @@ export function InstancedTireWalls({ walls }: { walls: TireWallPlacement[] }) {
  * Instanced Poly Haven CC0 architectural lamps (street_lamp_02) for Pit Garages
  */
 export function InstancedPitLamps({ items }: { items: LampPlacement[] }) {
-  const gltf = useGLTF(publicAsset('assets/circuit/models/street_lamp_02/street_lamp_02.gltf'))
+  const gltf = useGLTF(publicAsset('assets/circuit/models-opt/street_lamp_02.glb'))
   const meshRef = useRef<THREE.InstancedMesh>(null)
   const sourceMesh = useMemo(() => extractFirstMesh(gltf.scene), [gltf.scene])
 
@@ -259,7 +261,13 @@ export function InstancedPitLamps({ items }: { items: LampPlacement[] }) {
  * Dense instanced evergreen pine & cypress forest framing the circuit perimeter
  * (only 4 draw calls for 180 multi-tier trees — zero FPS impact).
  */
-export function TracksideForest({ isNight }: { isNight: boolean }) {
+export function TracksideForest({
+  isNight,
+  density = 1,
+}: {
+  isNight: boolean
+  density?: number
+}) {
   const trunkRef = useRef<THREE.InstancedMesh>(null)
   const tier1Ref = useRef<THREE.InstancedMesh>(null)
   const tier2Ref = useRef<THREE.InstancedMesh>(null)
@@ -267,9 +275,10 @@ export function TracksideForest({ isNight }: { isNight: boolean }) {
 
   const trees = useMemo(() => {
     const list: Array<{ x: number; z: number; scale: number; yaw: number; shade: number }> = []
+    const count = Math.max(40, Math.round(165 * density))
     // Outer forest ring beyond the perimeter guardrail (rx >= 264, rz >= 174)
-    for (let i = 0; i < 165; i++) {
-      const a = (i / 165) * Math.PI * 2 + ((i * 19) % 10) * 0.008
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2 + ((i * 19) % 10) * 0.008
       const band = (i % 3) * 18 + ((i * 37) % 14)
       const rx = 264 + band
       const rz = 175 + band * 0.85
@@ -282,7 +291,7 @@ export function TracksideForest({ isNight }: { isNight: boolean }) {
       })
     }
     return list
-  }, [])
+  }, [density])
 
   useLayoutEffect(() => {
     const dummy = new THREE.Object3D()
@@ -326,7 +335,7 @@ export function TracksideForest({ isNight }: { isNight: boolean }) {
   }, [trees, isNight])
 
   return (
-    <group>
+    <group key={trees.length}>
       <instancedMesh ref={trunkRef} args={[undefined, undefined, trees.length]} frustumCulled={false}>
         <cylinderGeometry args={[0.24, 0.42, 4.4, 8]} />
         <meshStandardMaterial color={isNight ? '#1f1914' : '#4a3728'} roughness={0.95} />
@@ -392,5 +401,559 @@ export function HorizonMountains({ mood }: { mood: 'day' | 'sunset' | 'night' })
     <mesh geometry={geo} frustumCulled={false}>
       <meshStandardMaterial color={col} roughness={0.96} metalness={0.02} />
     </mesh>
+  )
+}
+
+export interface PerimeterSegment {
+  x: number
+  z: number
+  rotY: number
+  len: number
+}
+
+/**
+ * 56-segment circuit perimeter concrete wall + Armco guardrail + catch fence.
+ * 5 instanced draw calls instead of 280 meshes, with equivalent Rapier colliders.
+ */
+export function InstancedPerimeterGuardrail({
+  segments,
+}: {
+  segments: PerimeterSegment[]
+}) {
+  const baseRef = useRef<THREE.InstancedMesh>(null)
+  const lowerBeamRef = useRef<THREE.InstancedMesh>(null)
+  const upperBeamRef = useRef<THREE.InstancedMesh>(null)
+  const fenceRailRef = useRef<THREE.InstancedMesh>(null)
+  const postRef = useRef<THREE.InstancedMesh>(null)
+  const count = segments.length
+
+  useLayoutEffect(() => {
+    const dummy = new THREE.Object3D()
+    const color = new THREE.Color()
+    const setTransform = (
+      ref: RefObject<THREE.InstancedMesh | null>,
+      index: number,
+      x: number,
+      y: number,
+      z: number,
+      rotY: number,
+      scaleX = 1,
+    ) => {
+      const inst = ref.current
+      if (!inst) return
+      dummy.position.set(x, y, z)
+      dummy.rotation.set(0, rotY, 0)
+      dummy.scale.set(scaleX, 1, 1)
+      dummy.updateMatrix()
+      inst.setMatrixAt(index, dummy.matrix)
+    }
+
+    for (let i = 0; i < count; i++) {
+      const seg = segments[i]
+      const cos = Math.cos(seg.rotY)
+      const sin = Math.sin(seg.rotY)
+      setTransform(baseRef, i, seg.x, 0.42, seg.z, seg.rotY, seg.len)
+      setTransform(lowerBeamRef, i, seg.x, 1.12, seg.z, seg.rotY, seg.len)
+      setTransform(upperBeamRef, i, seg.x, 1.52, seg.z, seg.rotY, seg.len)
+      setTransform(fenceRailRef, i, seg.x, 2.35, seg.z, seg.rotY, seg.len)
+      setTransform(
+        postRef,
+        i,
+        seg.x - (seg.len / 2) * cos,
+        1.2,
+        seg.z + (seg.len / 2) * sin,
+        seg.rotY,
+      )
+      const base = baseRef.current
+      if (base) {
+        color.set(i % 2 === 0 ? '#cbd5e1' : '#b91c1c')
+        base.setColorAt(i, color)
+      }
+    }
+
+    for (const ref of [baseRef, lowerBeamRef, upperBeamRef, fenceRailRef, postRef]) {
+      const inst = ref.current
+      if (!inst) continue
+      inst.instanceMatrix.needsUpdate = true
+      if (inst.instanceColor) inst.instanceColor.needsUpdate = true
+    }
+  }, [segments, count])
+
+  if (count === 0) return null
+
+  return (
+    <group>
+      <RigidBody type="fixed" colliders={false}>
+        {segments.map((seg, idx) => (
+          <CuboidCollider
+            key={idx}
+            args={[seg.len / 2, 1.15, 0.45]}
+            position={[seg.x, 1.15, seg.z]}
+            rotation={[0, seg.rotY, 0]}
+            friction={0.06}
+            restitution={0.22}
+          />
+        ))}
+      </RigidBody>
+      <instancedMesh
+        ref={baseRef}
+        args={[undefined, undefined, count]}
+        castShadow
+        receiveShadow
+        frustumCulled={false}
+      >
+        <boxGeometry args={[1, 0.84, 0.55]} />
+        <meshStandardMaterial color="#ffffff" roughness={0.78} metalness={0.05} />
+      </instancedMesh>
+      <instancedMesh
+        ref={lowerBeamRef}
+        args={[undefined, undefined, count]}
+        castShadow
+        frustumCulled={false}
+      >
+        <boxGeometry args={[1, 0.24, 0.16]} />
+        <meshStandardMaterial color="#cbd5e1" metalness={0.78} roughness={0.32} />
+      </instancedMesh>
+      <instancedMesh
+        ref={upperBeamRef}
+        args={[undefined, undefined, count]}
+        castShadow
+        frustumCulled={false}
+      >
+        <boxGeometry args={[1, 0.22, 0.16]} />
+        <meshStandardMaterial color="#94a3b8" metalness={0.78} roughness={0.35} />
+      </instancedMesh>
+      <instancedMesh
+        ref={fenceRailRef}
+        args={[undefined, undefined, count]}
+        frustumCulled={false}
+      >
+        <boxGeometry args={[1, 0.06, 0.06]} />
+        <meshStandardMaterial color="#64748b" metalness={0.7} roughness={0.4} />
+      </instancedMesh>
+      <instancedMesh
+        ref={postRef}
+        args={[undefined, undefined, count]}
+        castShadow
+        frustumCulled={false}
+      >
+        <boxGeometry args={[0.14, 2.4, 0.14]} />
+        <meshStandardMaterial color="#64748b" metalness={0.75} roughness={0.35} />
+      </instancedMesh>
+    </group>
+  )
+}
+
+/**
+ * 12 trackside floodlight towers rendered with 4 instanced draw calls and
+ * colliders combined into a single fixed rigid body.
+ */
+export function InstancedFloodlightTowers({
+  positions,
+  isNight,
+}: {
+  positions: Array<[number, number]>
+  isNight: boolean
+}) {
+  const baseRef = useRef<THREE.InstancedMesh>(null)
+  const poleRef = useRef<THREE.InstancedMesh>(null)
+  const headRef = useRef<THREE.InstancedMesh>(null)
+  const lampRef = useRef<THREE.InstancedMesh>(null)
+  const count = positions.length
+
+  useLayoutEffect(() => {
+    const dummy = new THREE.Object3D()
+    const setY = (ref: RefObject<THREE.InstancedMesh | null>, idx: number, px: number, y: number, pz: number) => {
+      const inst = ref.current
+      if (!inst) return
+      dummy.position.set(px, y, pz)
+      dummy.rotation.set(0, 0, 0)
+      dummy.scale.set(1, 1, 1)
+      dummy.updateMatrix()
+      inst.setMatrixAt(idx, dummy.matrix)
+    }
+    positions.forEach(([px, pz], idx) => {
+      setY(baseRef, idx, px, 0.45, pz)
+      setY(poleRef, idx, px, 7.2, pz)
+      setY(headRef, idx, px, 14.1, pz)
+      setY(lampRef, idx, px, 13.75, pz)
+    })
+    for (const ref of [baseRef, poleRef, headRef, lampRef]) {
+      if (ref.current) ref.current.instanceMatrix.needsUpdate = true
+    }
+  }, [positions, count])
+
+  if (count === 0) return null
+
+  return (
+    <group>
+      <RigidBody type="fixed" colliders={false}>
+        {positions.map(([px, pz], idx) => (
+          <CuboidCollider
+            key={idx}
+            args={[0.45, 7, 0.45]}
+            position={[px, 7, pz]}
+            friction={0.1}
+            restitution={0.25}
+          />
+        ))}
+      </RigidBody>
+      <instancedMesh
+        ref={baseRef}
+        args={[undefined, undefined, count]}
+        castShadow
+        receiveShadow
+        frustumCulled={false}
+      >
+        <boxGeometry args={[0.85, 0.9, 0.85]} />
+        <meshStandardMaterial color="#94a3b8" roughness={0.85} />
+      </instancedMesh>
+      <instancedMesh
+        ref={poleRef}
+        args={[undefined, undefined, count]}
+        castShadow
+        frustumCulled={false}
+      >
+        <cylinderGeometry args={[0.15, 0.26, 13.6, 10]} />
+        <meshStandardMaterial color="#475569" metalness={0.76} roughness={0.3} />
+      </instancedMesh>
+      <instancedMesh
+        ref={headRef}
+        args={[undefined, undefined, count]}
+        castShadow
+        frustumCulled={false}
+      >
+        <boxGeometry args={[3.2, 0.65, 1.1]} />
+        <meshStandardMaterial color="#1e293b" metalness={0.7} roughness={0.35} />
+      </instancedMesh>
+      <instancedMesh
+        ref={lampRef}
+        args={[undefined, undefined, count]}
+        frustumCulled={false}
+      >
+        <boxGeometry args={[2.8, 0.14, 0.85]} />
+        <meshBasicMaterial color={isNight ? '#e0f2fe' : '#f1f5f9'} toneMapped={!isNight} />
+      </instancedMesh>
+    </group>
+  )
+}
+
+export function InstancedStartLightPods({
+  zOffsets,
+}: {
+  zOffsets: readonly number[]
+}) {
+  const housingRef = useRef<THREE.InstancedMesh>(null)
+  const redRef = useRef<THREE.InstancedMesh>(null)
+  const greenRef = useRef<THREE.InstancedMesh>(null)
+  const count = zOffsets.length
+
+  useLayoutEffect(() => {
+    const dummy = new THREE.Object3D()
+    const place = (
+      ref: RefObject<THREE.InstancedMesh | null>,
+      idx: number,
+      x: number,
+      y: number,
+      z: number,
+    ) => {
+      const inst = ref.current
+      if (!inst) return
+      dummy.position.set(x, y, z)
+      dummy.rotation.set(0, 0, 0)
+      dummy.scale.set(1, 1, 1)
+      dummy.updateMatrix()
+      inst.setMatrixAt(idx, dummy.matrix)
+    }
+    zOffsets.forEach((z, idx) => {
+      place(housingRef, idx, -1.12, 7.35, z)
+      place(redRef, idx, -1.31, 7.51, z)
+      place(greenRef, idx, -1.31, 7.19, z)
+    })
+    for (const ref of [housingRef, redRef, greenRef]) {
+      if (ref.current) ref.current.instanceMatrix.needsUpdate = true
+    }
+  }, [zOffsets, count])
+
+  if (count === 0) return null
+
+  return (
+    <group>
+      <instancedMesh
+        ref={housingRef}
+        args={[undefined, undefined, count]}
+        frustumCulled={false}
+      >
+        <boxGeometry args={[0.35, 0.85, 0.48]} />
+        <meshStandardMaterial color="#0f172a" roughness={0.4} metalness={0.6} />
+      </instancedMesh>
+      <instancedMesh
+        ref={redRef}
+        args={[undefined, undefined, count]}
+        frustumCulled={false}
+      >
+        <sphereGeometry args={[0.11, 10, 10]} />
+        <meshBasicMaterial color="#ef4444" toneMapped={false} />
+      </instancedMesh>
+      <instancedMesh
+        ref={greenRef}
+        args={[undefined, undefined, count]}
+        frustumCulled={false}
+      >
+        <sphereGeometry args={[0.11, 10, 10]} />
+        <meshBasicMaterial color="#22c55e" toneMapped={false} />
+      </instancedMesh>
+    </group>
+  )
+}
+
+export function InstancedPitBayBackdrops({
+  isNight,
+  count = 6,
+  startX = -56,
+  spacing = 24,
+  z = -6.55,
+}: {
+  isNight: boolean
+  count?: number
+  startX?: number
+  spacing?: number
+  z?: number
+}) {
+  const backdropRef = useRef<THREE.InstancedMesh>(null)
+  const stripRef = useRef<THREE.InstancedMesh>(null)
+
+  useLayoutEffect(() => {
+    const dummy = new THREE.Object3D()
+    const cyan = new THREE.Color('#38bdf8')
+    const orange = new THREE.Color('#f97316')
+    for (let bay = 0; bay < count; bay++) {
+      const bx = startX + bay * spacing
+      dummy.position.set(bx, 2.1, z)
+      dummy.rotation.set(0, Math.PI, 0)
+      dummy.scale.set(1, 1, 1)
+      dummy.updateMatrix()
+      backdropRef.current?.setMatrixAt(bay, dummy.matrix)
+
+      dummy.position.set(bx, 4.05, z - 0.04)
+      dummy.rotation.set(0, 0, 0)
+      dummy.updateMatrix()
+      stripRef.current?.setMatrixAt(bay, dummy.matrix)
+      stripRef.current?.setColorAt(bay, bay % 2 === 0 ? cyan : orange)
+    }
+    if (backdropRef.current) backdropRef.current.instanceMatrix.needsUpdate = true
+    if (stripRef.current) {
+      stripRef.current.instanceMatrix.needsUpdate = true
+      if (stripRef.current.instanceColor) stripRef.current.instanceColor.needsUpdate = true
+    }
+  }, [count, startX, spacing, z])
+
+  if (count === 0) return null
+
+  return (
+    <group>
+      <instancedMesh
+        ref={backdropRef}
+        args={[undefined, undefined, count]}
+        frustumCulled={false}
+      >
+        <planeGeometry args={[14, 4.0]} />
+        <meshStandardMaterial
+          color="#0b1324"
+          emissive="#1e3a5f"
+          emissiveIntensity={isNight ? 1.4 : 0.45}
+          roughness={0.5}
+        />
+      </instancedMesh>
+      <instancedMesh
+        ref={stripRef}
+        args={[undefined, undefined, count]}
+        frustumCulled={false}
+      >
+        <boxGeometry args={[13.6, 0.14, 0.12]} />
+        <meshBasicMaterial color="#ffffff" toneMapped={false} />
+      </instancedMesh>
+    </group>
+  )
+}
+
+export function InstancedGrandstandTiers({ count = 6 }: { count?: number }) {
+  const tierRef = useRef<THREE.InstancedMesh>(null)
+  const seatRef = useRef<THREE.InstancedMesh>(null)
+
+  useLayoutEffect(() => {
+    const dummy = new THREE.Object3D()
+    const red = new THREE.Color('#dc2626')
+    const white = new THREE.Color('#e2e8f0')
+    const blue = new THREE.Color('#0284c7')
+    for (let tier = 0; tier < count; tier++) {
+      const y = 2.25 + tier * 0.95
+      const z = 3.2 - tier * 1.9
+      dummy.position.set(0, y, z)
+      dummy.rotation.set(0, 0, 0)
+      dummy.scale.set(1, 1, 1)
+      dummy.updateMatrix()
+      tierRef.current?.setMatrixAt(tier, dummy.matrix)
+
+      dummy.position.set(0, y + 0.5, z - 0.35)
+      dummy.updateMatrix()
+      seatRef.current?.setMatrixAt(tier, dummy.matrix)
+      seatRef.current?.setColorAt(tier, tier % 3 === 0 ? red : tier % 3 === 1 ? white : blue)
+    }
+    if (tierRef.current) tierRef.current.instanceMatrix.needsUpdate = true
+    if (seatRef.current) {
+      seatRef.current.instanceMatrix.needsUpdate = true
+      if (seatRef.current.instanceColor) seatRef.current.instanceColor.needsUpdate = true
+    }
+  }, [count])
+
+  if (count === 0) return null
+
+  return (
+    <group>
+      <instancedMesh
+        ref={tierRef}
+        args={[undefined, undefined, count]}
+        castShadow
+        receiveShadow
+        frustumCulled={false}
+      >
+        <boxGeometry args={[106, 0.85, 1.75]} />
+        <meshStandardMaterial color="#334155" roughness={0.78} />
+      </instancedMesh>
+      <instancedMesh
+        ref={seatRef}
+        args={[undefined, undefined, count]}
+        frustumCulled={false}
+      >
+        <boxGeometry args={[104, 0.36, 0.65]} />
+        <meshStandardMaterial color="#ffffff" roughness={0.55} />
+      </instancedMesh>
+    </group>
+  )
+}
+
+export function InstancedGrandstandColumns({ xs }: { xs: readonly number[] }) {
+  const columnRef = useRef<THREE.InstancedMesh>(null)
+  const count = xs.length
+
+  useLayoutEffect(() => {
+    const dummy = new THREE.Object3D()
+    xs.forEach((cx, idx) => {
+      dummy.position.set(cx, 6.5, -8.8)
+      dummy.rotation.set(0.18, 0, 0)
+      dummy.scale.set(1, 1, 1)
+      dummy.updateMatrix()
+      columnRef.current?.setMatrixAt(idx, dummy.matrix)
+    })
+    if (columnRef.current) columnRef.current.instanceMatrix.needsUpdate = true
+  }, [xs, count])
+
+  if (count === 0) return null
+
+  return (
+    <instancedMesh
+      ref={columnRef}
+      args={[undefined, undefined, count]}
+      castShadow
+      frustumCulled={false}
+    >
+      <boxGeometry args={[0.65, 10.5, 0.65]} />
+      <meshStandardMaterial color="#94a3b8" metalness={0.75} roughness={0.3} />
+    </instancedMesh>
+  )
+}
+
+export function InstancedDistanceGantryStructures({
+  xs,
+}: {
+  xs: readonly number[]
+}) {
+  const baseRef = useRef<THREE.InstancedMesh>(null)
+  const poleRef = useRef<THREE.InstancedMesh>(null)
+  const beamRef = useRef<THREE.InstancedMesh>(null)
+  const count = xs.length
+
+  useLayoutEffect(() => {
+    const dummy = new THREE.Object3D()
+    const place = (
+      ref: RefObject<THREE.InstancedMesh | null>,
+      idx: number,
+      x: number,
+      y: number,
+      z: number,
+    ) => {
+      const inst = ref.current
+      if (!inst) return
+      dummy.position.set(x, y, z)
+      dummy.rotation.set(0, 0, 0)
+      dummy.scale.set(1, 1, 1)
+      dummy.updateMatrix()
+      inst.setMatrixAt(idx, dummy.matrix)
+    }
+    xs.forEach((gx, gantryIdx) => {
+      for (let side = 0; side < 2; side++) {
+        const z = side === 0 ? -13.1 : 13.1
+        const idx = gantryIdx * 2 + side
+        place(baseRef, idx, gx, 0.45, z)
+        place(poleRef, idx, gx, 4.1, z)
+      }
+      place(beamRef, gantryIdx, gx, 7.65, 0)
+    })
+    for (const ref of [baseRef, poleRef, beamRef]) {
+      if (ref.current) ref.current.instanceMatrix.needsUpdate = true
+    }
+  }, [xs, count])
+
+  if (count === 0) return null
+
+  return (
+    <group>
+      <RigidBody type="fixed" colliders={false}>
+        {xs.flatMap((gx) => [
+          <CuboidCollider
+            key={`${gx}-left`}
+            args={[0.45, 3.8, 0.45]}
+            position={[gx, 3.8, -13.1]}
+            friction={0.1}
+            restitution={0.25}
+          />,
+          <CuboidCollider
+            key={`${gx}-right`}
+            args={[0.45, 3.8, 0.45]}
+            position={[gx, 3.8, 13.1]}
+            friction={0.1}
+            restitution={0.25}
+          />,
+        ])}
+      </RigidBody>
+      <instancedMesh
+        ref={baseRef}
+        args={[undefined, undefined, count * 2]}
+        castShadow
+        frustumCulled={false}
+      >
+        <boxGeometry args={[0.85, 0.9, 0.85]} />
+        <meshStandardMaterial color="#94a3b8" roughness={0.85} />
+      </instancedMesh>
+      <instancedMesh
+        ref={poleRef}
+        args={[undefined, undefined, count * 2]}
+        castShadow
+        frustumCulled={false}
+      >
+        <cylinderGeometry args={[0.22, 0.28, 7.2, 12]} />
+        <meshStandardMaterial color="#334155" metalness={0.7} roughness={0.32} />
+      </instancedMesh>
+      <instancedMesh
+        ref={beamRef}
+        args={[undefined, undefined, count]}
+        castShadow
+        frustumCulled={false}
+      >
+        <boxGeometry args={[0.9, 1.35, 27.4]} />
+        <meshStandardMaterial color="#0f172a" metalness={0.65} roughness={0.35} />
+      </instancedMesh>
+    </group>
   )
 }

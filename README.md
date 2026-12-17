@@ -20,12 +20,19 @@
 
 ### 模拟驾驶模式（默认入口）
 - **Rapier 3D 四轮 Raycast 物理与 SU7 电驱特性**：真实独立四轮悬架行程、前轮随速转向、四驱扭矩分配、舒适 / 运动 / Sport+ 三档驾驶模式、`Shift` Boost 瞬时加速与充能、滑行/刹车动能回收、随速升降电动尾翼与真实下压力，以及 `Space` 手刹漂移。
-- **3 张主题开放地图 × 3 种天气时段**：赛车性能测试场（椭圆赛道、800m 弹射直道、漂移广场、绕桩锥桶与跳跃坡道）、蔚蓝海滨跨海公路（跨海斜拉桥、海湾山崖与山体隧道）、赛博霓虹都市高架（湿滑夜路、霓虹摩天楼群与高架龙门光道），支持一键切换晴空正午、黄金日落与霓虹雨夜。
-  - 赛车性能测试场集成 **Poly Haven（CC0 公共领域授权）** 实拍 1K PBR 赛道材质（`asphalt_track`、`asphalt_pit_lane`、`grass_ground`、`bicolour_gravel`、`concrete_floor_02`）与扫描 3D 赛道模型（`concrete_road_barrier_02` 混凝土防撞墙、`old_tyre` FIA 防撞轮胎墙、`street_lamp_02` 维修区壁灯），并覆盖全场景障碍物与实心楔形跳台 1:1 Rapier 物理碰撞体。
+- **3 张主题开放地图 × 3 种天气时段**：GP 性能测试场（1.08km 起伏 GP 回路、372m 发车直道、高速 S 弯、4m 高程起伏、双顶点西端发卡弯、漂移广场、绕桩锥桶与飞跃坡道）、蔚蓝海滨跨海公路（跨海斜拉桥、海湾山崖与山体隧道）、赛博霓虹都市高架（湿滑夜路、霓虹摩天楼群与高架龙门光道），支持一键切换晴空正午、黄金日落与霓虹雨夜。
+  - GP 性能测试场集成 **Poly Haven（CC0 公共领域授权）** 实拍 1K PBR 赛道材质（`asphalt_track`、`asphalt_pit_lane`、`grass_ground`、`bicolour_gravel`、`concrete_floor_02`）与扫描 3D 赛道模型（`concrete_road_barrier_02` 混凝土防撞墙、`old_tyre` FIA 防撞轮胎墙、`street_lamp_02` 维修区壁灯），纯数据层 `trackData.ts` 与 Three.js 几何层 `trackSpline.ts` 解耦，自动生成路面 Trimesh 碰撞、3D 倾斜路肩、FIA 红白路肩、弯道外侧砂石缓冲区、白线、防撞墩与发卡弯轮胎墙。
+- **真实路面物理分区与反馈**：车辆按四轮 + 车身 5 点实时识别 **赛用沥青 / FIA 路肩 / 砂石缓冲区 / 草坪缓冲区 / 维修区混凝土**，分别驱动抓地力（100% / 93% / 50% / 68% / 103%）、引擎牵引、滚动阻力、侧向阻尼、路肩高频震动与悬架抖动、碎石/草坪扬尘粒子以及专属路面接触声浪；HUD 实时显示当前路面与抓地力百分比。
+- **标准化 GLB 关卡加载协议（LevelLoader）**：支持将外部 `.glb` / `.gltf` 赛道直接拖入游戏画面（或点击左上角「导入 GLB 关卡」/ `?level=...`）试驾；按对象名前缀自动识别 `ROAD_* / CURB_* / GRAVEL_* / GRASS_* / CONCRETE_*` 路面、`COL_*` 实心 Trimesh 碰撞、`SPAWN_*` 出生点，详见 `public/assets/levels/README.md`，内置 `sample-loop.glb` 示例关卡。
+- **资产减面管线、画质档位与引擎性能监视器**：`npm run optimize:assets` 使用 `@gltf-transform` + Meshopt 自动减面/压缩赛道模型（防撞墩 -96%、轮胎 -86%、壁灯 -93%）；按 `F3` 或点击左上角 FPS 徽章可展开引擎性能监视器（FPS 曲线、帧耗时、Rapier 物理耗时、Draw Calls、Triangles、几何/贴图数、`SIM WORKER` / `SIM MAIN` 仿真线程状态）并切换「流畅 / 均衡 / 极致」三档画质（DPR、阴影分辨率、Bloom、植被密度与雨滴数量）。
+- **GP 三圈竞速、分段计时与幽灵车**：GP 性能测试场内置 3 圈计时赛，跨过起跑线自动开始计时，实时记录 S1 / S2 / S3 分段成绩与个人最佳分段；驶入砂石/草坪或切弯抄近道会判定本圈无效；有效最快圈以 20Hz 录制并持久化至 `localStorage`，之后以全息青蓝色低模 SU7 幽灵车同场回放，可在顶部计时条一键开关（幽灵 ON/OFF），完赛后展示总用时与最快圈。
+- **6 辆 AI 赛车编队与实时排名**：6 辆不同涂装的程序化低模 SU7（约 400 面/辆）按 GP 赛车线与曲率速度曲线自动驾驶，具备入弯刹车、出弯加速、发车格保持/并入赛车线、前车避让与超车逻辑，并带运动学碰撞体；右上角实时显示 7 车排名与差距，可与 AI 同场竞速（按 `R` 重置发车格）。
+- **纯 TypeScript 引擎内核 + Web Worker 仿真线程（`src/engine/`）**：`GameWorld` 统一驱动固定时间步（1/60s）、圈速/分段/幽灵车与 AI 编队仿真；`WorkerGameWorld` 通过 `sim.worker.ts` 将仿真迁移到独立 Web Worker，主线程专注 Rapier 物理与渲染，并以 60Hz 快照插值实现 120Hz 平滑渲染；当浏览器不支持 Worker 或 Worker 异常时自动回退到主线程本地 `GameWorld`，不中断驾驶。
+- **生产分包与按需加载**：`vite.config.ts` 通过 `manualChunks` 将 React、Three.js、R3F、Postprocessing 与 Rapier 独立拆包；物理场景 `DrivingStage` 与静态展厅 `ShowroomExperience` 均使用 `React.lazy` 按需加载，2.08 MB 的 Rapier 不阻塞首屏且展厅模式完全不下载，入口 chunk 从 3.70 MB 降至约 112 kB。
 - **自由巡航 + 性能测速与漂移计分**：内置 0–100 km/h、0–200 km/h 弹射计时、100–0 m 刹停测距、实时侧滑角/连漂计分（成绩自动持久化至 `localStorage`），以及可撞飞物理锥桶和可飞跃 3D 坡道。
-- **4 视角切换与 87 万面性能优化**：支持第三人称追尾（动态速度 FOV）、引擎盖、第一人称座舱与电影侧追 4 套视角；全视角常显完整 3D 内饰（座椅/方向盘/中控大屏）并关闭内饰冗余阴影投射与紧贴车身阴影视锥，兼顾玻璃通透质感与高帧率。
-- **程序化电驱声浪与完整 HUD**：Web Audio API 实时合成双电机高频声浪、漂移胎响、风噪与碰撞反馈；配备实时 2D 雷达小地图、电驱输出/动能回收/Boost 能量条、2D 实时 G 值球与实时车库改装抽屉（与静态展厅共享选配状态）。
-- **键盘快捷键**：`W/A/S/D` 驾驶、`↑/↓/←/→` 方向键自由视角（松开自动回正）、`Space` 手刹漂移、`Shift` Boost 加速、`C` 切换视角、`M` 切换驾驶模式、`T` 切换天气时段、`L` 开关大灯、`V` 静音、`R` 重置车辆、`G` 车库改装（含双腔空气悬架升降）、`H` 快捷键说明。
+- **4 视角切换与 87 万面渲染优化**：支持第三人称追尾（动态速度 FOV）、引擎盖、第一人称座舱与电影侧追 4 套视角；全视角保留完整 3D 内饰（座椅/方向盘/中控大屏）。驾驶模式使用单网格低模阴影代理替代高模阴影通道，AI 车队静态件合并与轮毂 / 轮胎实例化，GP 赛道的围栏、灯塔、车库、看台与龙门架全部实例化并合并碰撞体；F3 实测追尾视角由约 900 Draw Calls / 1.77M 三角形降至约 500 / 1.20M，最高画质下可达 120 FPS。
+- **程序化电驱声浪与完整 HUD**：Web Audio API 实时合成双电机高频声浪、漂移胎响、风噪、砂石/草坪/路肩接触噪声与碰撞反馈；配备实时 2D 雷达小地图、路面与抓地力状态条、电驱输出/动能回收/Boost 能量条、2D 实时 G 值球与实时车库改装抽屉（与静态展厅共享选配状态）。
+- **键盘快捷键**：`W/A/S/D` 驾驶、`↑/↓/←/→` 方向键自由视角（松开自动回正）、`Space` 手刹漂移、`Shift` Boost 加速、`C` 切换视角、`M` 切换驾驶模式、`T` 切换天气时段、`L` 开关大灯、`V` 静音、`R` 重置车辆、`G` 车库改装（含双腔空气悬架升降）、`H` 快捷键说明、`F3` 性能监视器与画质档位。
 
 ### 静态 3D 性能展厅（一键无缝切换）
 - **多车型版本切换**：支持 `SU7` / `SU7 Pro` / `SU7 Max` 三档预设切换，联动车身尾标、座椅标识与性能仪表参数。
@@ -42,6 +49,13 @@
 - **物理引擎**：`@react-three/rapier`（Rapier 3D `DynamicRayCastVehicleController`）
 - **资产解码**：`DRACOLoader`（`/public/draco/`）+ `KTX2Loader`（`/public/basis/`）+ `RGBELoader`
 
+## 构建与分包
+
+- **生产构建产物**：主入口 `index` 约 112 kB（gzip 35 kB），原单包 3.70 MB（gzip 1.24 MB）；首屏静态依赖（入口 + React / Three / R3F / Postprocessing）合计约 1.44 MB（gzip 415 kB）。
+- **物理阶段按需加载**：`DrivingStage`（约 72 kB）承载 Rapier 物理、地图、车辆与 AI，进入驾驶场景后加载并显示独立加载提示，其中 `vendor-rapier` 约 2.08 MB（gzip 769 kB）独立缓存。
+- **展厅按需加载**：`ShowroomExperience`（约 78 kB）仅在首次打开静态展厅时加载，且不下载 Rapier；`assembler`（约 23 kB）为驾驶与展厅共享的按需 chunk。
+- **仿真 Worker**：`sim.worker` 约 18 kB，仅包含纯 TS 引擎与赛道数据，不包含 Three.js。
+
 ## 目录结构
 
 ```text
@@ -50,11 +64,16 @@ car-model/
 │   ├── basis/                  # Basis Universal (KTX2) WASM 解码器
 │   ├── draco/                  # Draco 几何解码器
 │   ├── data/su7-kit-data.json  # 车型选项、样式动作、网格映射与材质定义包
+│   ├── assets/
+│   │   ├── circuit/            # Poly Haven CC0 实拍赛道 PBR 贴图与优化后 GLB 道具
+│   │   └── levels/             # sample-loop.glb 示例关卡与 GLB 关卡制作协议 README
 │   └── models/
 │       ├── su7-kit/            # 整车母体 carModel.glb 及外部 KTX2 / HDR / WebP 贴图
 │       ├── su7-interior/       # 16 套独立座舱 GLB 精模及 manifest.json
 │       └── su7-pano/           # 12 张 4096×2048 4K 360° 座舱全景 WebP 贴图
 ├── src/
+│   ├── App.tsx                 # 应用壳：模式切换与共享车辆配置状态
+│   ├── ShowroomExperience.tsx  # 静态 3D 展厅（React.lazy 按需加载）
 │   ├── kit/
 │   │   ├── types.ts            # 选配数据包与规则类型定义
 │   │   ├── configEngine.ts     # 车型预设、选配规则解析与外观签名
@@ -68,9 +87,13 @@ car-model/
 │   │   ├── CameraRig.tsx       # 平滑相机预设与热点聚焦控制
 │   │   └── PerformanceHud.tsx  # 选配工作台、版本切换与性能仪表 HUD
 │   ├── data/su7Config.ts       # 相机预设、棚拍环境与车身技术热点坐标
-│   ├── game/                   # SU7 3D 模拟驾驶（Rapier 物理车辆、3 张地图、天气特效、声浪与 HUD）
+│   ├── game/                   # SU7 3D 模拟驾驶（DrivingSimulator HUD/环境、DrivingStage 懒加载物理场景、trackData 纯赛道数据 / trackSpline 几何、路面物理、GLB 关卡加载、声浪）
+│   ├── engine/                 # 纯 TS 引擎内核（GameWorld、RaceDirector、AiRaceField、WorkerGameWorld、sim.worker 与通信协议）
 │   ├── types/car.ts            # 应用交互状态定义
 │   └── utils/carbonTexture.ts  # 程序化碳纤维纹理生成
+├── scripts/
+│   ├── optimize-circuit-assets.mjs  # gltf-transform + Meshopt 赛道资产减面/压缩管线
+│   └── create-sample-level.mjs      # 生成符合 LevelLoader 协议的示例 GLB 关卡
 └── README.md
 ```
 

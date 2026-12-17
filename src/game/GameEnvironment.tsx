@@ -3,11 +3,12 @@ import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { Environment } from '@react-three/drei'
 import { Bloom, EffectComposer } from '@react-three/postprocessing'
-import type { LiveTelemetry, WeatherMood } from './types'
+import type { LiveTelemetry, QualityPresetSpec, WeatherMood } from './types'
 import { publicAsset } from '../utils/publicAsset'
 
 interface GameEnvironmentProps {
   mood: WeatherMood
+  quality: QualityPresetSpec
   telemetryRef: MutableRefObject<LiveTelemetry>
 }
 
@@ -109,19 +110,25 @@ function GradientSkyDome({
   )
 }
 
-function RainParticles({ telemetryRef }: { telemetryRef: MutableRefObject<LiveTelemetry> }) {
+function RainParticles({
+  telemetryRef,
+  count,
+}: {
+  telemetryRef: MutableRefObject<LiveTelemetry>
+  count: number
+}) {
   const meshRef = useRef<THREE.InstancedMesh>(null)
   const dummy = useMemo(() => new THREE.Object3D(), [])
 
   const drops = useMemo(
     () =>
-      Array.from({ length: 240 }, (_, i) => ({
+      Array.from({ length: count }, (_, i) => ({
         ox: ((i * 73) % 44) - 22,
         oy: ((i * 37) % 18) + 0.5,
         oz: ((i * 101) % 44) - 22,
         speed: 22 + (i % 7) * 2.5,
       })),
-    [],
+    [count],
   )
 
   useFrame((_, delta) => {
@@ -150,7 +157,7 @@ function RainParticles({ telemetryRef }: { telemetryRef: MutableRefObject<LiveTe
   )
 }
 
-export function GameEnvironment({ mood, telemetryRef }: GameEnvironmentProps) {
+export function GameEnvironment({ mood, quality, telemetryRef }: GameEnvironmentProps) {
   const dirLightRef = useRef<THREE.DirectionalLight>(null)
   const lightTarget = useMemo(() => new THREE.Object3D(), [])
 
@@ -229,12 +236,13 @@ export function GameEnvironment({ mood, telemetryRef }: GameEnvironmentProps) {
       <primitive object={lightTarget} />
       <directionalLight
         ref={dirLightRef}
+        key={quality.shadowMapSize}
         position={cfg.sunOffset}
         target={lightTarget}
         color={cfg.sunColor}
         intensity={cfg.sunIntensity}
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[quality.shadowMapSize, quality.shadowMapSize]}
         shadow-camera-near={2}
         shadow-camera-far={90}
         shadow-camera-left={-22}
@@ -251,16 +259,18 @@ export function GameEnvironment({ mood, telemetryRef }: GameEnvironmentProps) {
         />
       </Suspense>
 
-      {mood === 'night' && <RainParticles telemetryRef={telemetryRef} />}
+      {mood === 'night' && <RainParticles key={quality.rainCount} telemetryRef={telemetryRef} count={quality.rainCount} />}
 
-      <EffectComposer multisampling={0}>
-        <Bloom
-          intensity={cfg.bloomIntensity}
-          luminanceThreshold={1.75}
-          luminanceSmoothing={0.22}
-          mipmapBlur
-        />
-      </EffectComposer>
+      {quality.bloom && (
+        <EffectComposer multisampling={0}>
+          <Bloom
+            intensity={cfg.bloomIntensity}
+            luminanceThreshold={1.75}
+            luminanceSmoothing={0.22}
+            mipmapBlur
+          />
+        </EffectComposer>
+      )}
     </>
   )
 }

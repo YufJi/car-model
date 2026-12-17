@@ -1,4 +1,5 @@
 import type { GameMapId, WeatherMood } from '../types'
+import { GP_TRACK_MINIMAP_POINTS } from '../trackData'
 
 export interface MapLandmark {
   x: number
@@ -38,22 +39,23 @@ function makeOvalPoints(rx: number, rz: number, cx = 0, cz = 0, segs = 48): Arra
 export const GAME_MAPS: GameMapMeta[] = [
   {
     id: 'proving-ground',
-    name: '赛车性能测试场',
-    subtitle: 'FIA 实拍沥青赛道 · 维修区 P 房 · 砂石缓冲 · 漂移与绕桩',
+    name: 'GP 性能测试场',
+    subtitle: '1.08km 起伏 GP 回路 · S 弯 / 发卡弯 · 砂石缓冲 · 维修区 P 房',
     recommendedMood: 'day',
-    spawnPosition: [-162, 0.72, 0],
+    spawnPosition: [-160, 0.72, 0],
     spawnRotationY: 0,
-    minimapRange: 260,
+    minimapRange: 270,
     roads: [
-      { points: makeOvalPoints(215, 130, 0, 0, 56), width: 16, closed: true, color: '#475569' },
-      { points: [[-202, 0], [202, 0]], width: 20, color: '#64748b' },
+      { points: GP_TRACK_MINIMAP_POINTS, width: 18, closed: true, color: '#64748b' },
       { points: [[-140, 19.5], [120, 19.5]], width: 10, color: '#94a3b8' },
       { points: makeOvalPoints(36, 36, -68, -68, 32), width: 8, closed: true, color: '#f97316' },
       { points: [[-65, 72], [125, 72]], width: 14, color: '#38bdf8' },
     ],
     landmarks: [
-      { x: -162, z: 0, label: 'P1 发车格', color: '#22d3ee' },
+      { x: -160, z: 0, label: 'P1 发车格', color: '#22d3ee' },
       { x: -10, z: 34, label: '维修区 P 房', color: '#e2e8f0' },
+      { x: 110, z: 116, label: '高速 S 弯', color: '#f97316' },
+      { x: -217, z: 90, label: '西端发卡弯', color: '#ef4444' },
       { x: -68, z: -68, label: '漂移广场', color: '#f97316' },
       { x: 30, z: 72, label: '锥桶绕桩', color: '#facc15' },
       { x: 98, z: -74, label: '飞跃坡道', color: '#38bdf8' },

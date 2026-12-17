@@ -23,6 +23,7 @@ export interface CircuitAssetPack {
 
 let cachedCircuitPack: CircuitAssetPack | null = null
 const texLoader = new THREE.TextureLoader()
+const pendingTextureClones = new WeakMap<THREE.Texture, THREE.Texture[]>()
 
 function loadSurface(
   diffFile: string,
@@ -33,7 +34,12 @@ function loadSurface(
   anisotropy = 10,
 ): PbrSurfaceMaps {
   const prep = (url: string, isColor: boolean) => {
-    const tex = texLoader.load(publicAsset(`assets/circuit/textures/${url}`))
+    const tex = texLoader.load(publicAsset(`assets/circuit/textures/${url}`), (loaded) => {
+      const clones = pendingTextureClones.get(loaded)
+      if (!clones) return
+      for (let i = 0; i < clones.length; i++) clones[i].needsUpdate = true
+      pendingTextureClones.delete(loaded)
+    })
     tex.wrapS = THREE.RepeatWrapping
     tex.wrapT = THREE.RepeatWrapping
     tex.repeat.set(repeatX, repeatY)
@@ -56,7 +62,13 @@ export function cloneSurfaceRepeat(
   const cloneOne = (src: THREE.Texture) => {
     const t = src.clone()
     t.repeat.set(repeatX, repeatY)
-    t.needsUpdate = true
+    if (src.image) {
+      t.needsUpdate = true
+    } else {
+      const pending = pendingTextureClones.get(src) ?? []
+      pending.push(t)
+      pendingTextureClones.set(src, pending)
+    }
     return t
   }
   return {
@@ -64,6 +76,32 @@ export function cloneSurfaceRepeat(
     normalMap: cloneOne(base.normalMap),
     roughnessMap: cloneOne(base.roughnessMap),
   }
+}
+
+let cachedCircuitRepeats: {
+  splineRoad: PbrSurfaceMaps
+  splineGravel: PbrSurfaceMaps
+  splineShoulder: PbrSurfaceMaps
+  pitLane: PbrSurfaceMaps
+  driftPad: PbrSurfaceMaps
+  slalomPad: PbrSurfaceMaps
+  paddockConcrete: PbrSurfaceMaps
+} | null = null
+
+export function getCircuitRepeatedSurfaces() {
+  if (!cachedCircuitRepeats) {
+    const a = getCircuitAssets()
+    cachedCircuitRepeats = {
+      splineRoad: cloneSurfaceRepeat(a.asphaltTrack, 1, 1),
+      splineGravel: cloneSurfaceRepeat(a.gravel, 1, 1),
+      splineShoulder: cloneSurfaceRepeat(a.grass, 1, 1),
+      pitLane: cloneSurfaceRepeat(a.asphaltPit, 22, 2),
+      driftPad: cloneSurfaceRepeat(a.asphaltPit, 8, 8),
+      slalomPad: cloneSurfaceRepeat(a.asphaltPit, 16, 2.4),
+      paddockConcrete: cloneSurfaceRepeat(a.concrete, 14, 3),
+    }
+  }
+  return cachedCircuitRepeats
 }
 
 function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {

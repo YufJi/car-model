@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState, type MutableRefObject } from 'react'
 import {
+  Activity,
   Camera,
   Car,
   CloudRain,
   Compass,
   Flame,
+  Flag,
   Gauge,
+  Ghost,
   HelpCircle,
   Lightbulb,
   Map as MapIcon,
@@ -29,15 +32,24 @@ import {
 } from '../kit/configEngine'
 import type { GradeSlug } from '../kit/types'
 import { GAME_MAPS, getMapMeta } from './maps/mapData'
+import { SURFACE_SPECS, type SurfaceKind } from './surfaces'
+import type { RaceWorld, StandingEntry } from '../engine/GameWorld'
+import {
+  formatLapTime,
+  formatSectorTime,
+  type RaceSnapshot,
+} from '../engine/race'
 import {
   DRIVE_CAMERAS,
   DRIVE_MODES,
+  QUALITY_PRESETS,
   SUSPENSION_SPECS,
   WEATHER_MOODS,
   type DriveCameraId,
   type DriveMode,
   type GameMapId,
   type LiveTelemetry,
+  type QualityPresetId,
   type WeatherMood,
 } from './types'
 
@@ -60,8 +72,20 @@ interface DrivingHudProps {
   onToggleGarage: () => void
   helpOpen: boolean
   onToggleHelp: () => void
+  perfOpen: boolean
+  onTogglePerf: () => void
+  qualityId: QualityPresetId
+  onSelectQuality: (id: QualityPresetId) => void
   onResetCar: () => void
   onOpenShowroom: () => void
+  customLevelName: string | null
+  levelError: string | null
+  onUploadLevel: (file: File) => void
+  onLoadSampleLevel: () => void
+  onExitCustomLevel: () => void
+  gameWorld: RaceWorld
+  raceEnabled: boolean
+  onToggleGhost: () => void
   telemetryRef: MutableRefObject<LiveTelemetry>
 }
 
@@ -93,7 +117,26 @@ interface HudSnapshot {
   bestDriftScore: number
   bannerText: string | null
   bannerSub: string | null
+  surface: SurfaceKind
+  surfaceGrip: number
+  surfaceRumble: number
+  race: RaceSnapshot | null
+  standings: StandingEntry[]
+  playerPosition: number
+  totalRacers: number
   fps: number
+  frameTimeMs: number
+  physicsMs: number
+  drawCalls: number
+  triangles: number
+  geometries: number
+  textures: number
+}
+
+function formatTriangles(n: number): string {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`
+  if (n >= 1_000) return `${Math.round(n / 1_000)}k`
+  return String(n)
 }
 
 export function DrivingHud({
@@ -115,13 +158,28 @@ export function DrivingHud({
   onToggleGarage,
   helpOpen,
   onToggleHelp,
+  perfOpen,
+  onTogglePerf,
+  qualityId,
+  onSelectQuality,
   onResetCar,
   onOpenShowroom,
+  customLevelName,
+  levelError,
+  onUploadLevel,
+  onLoadSampleLevel,
+  onExitCustomLevel,
+  gameWorld,
+  raceEnabled,
+  onToggleGhost,
   telemetryRef,
 }: DrivingHudProps) {
   const minimapCanvasRef = useRef<HTMLCanvasElement>(null)
+  const levelInputRef = useRef<HTMLInputElement>(null)
   const mapMeta = getMapMeta(mapId)
   const modeSpec = DRIVE_MODES.find((m) => m.id === driveMode) ?? DRIVE_MODES[2]
+  const qualitySpec = QUALITY_PRESETS.find((q) => q.id === qualityId) ?? QUALITY_PRESETS[2]
+  const [fpsHistory, setFpsHistory] = useState<number[]>(() => Array(24).fill(60))
 
   const [snap, setSnap] = useState<HudSnapshot>(() => ({
     speedKmh: 0,
@@ -151,7 +209,20 @@ export function DrivingHud({
     bestDriftScore: telemetryRef.current.records.bestDriftScore,
     bannerText: null,
     bannerSub: null,
+    surface: 'asphalt',
+    surfaceGrip: 1,
+    surfaceRumble: 0,
+    race: null,
+    standings: [],
+    playerPosition: 1,
+    totalRacers: 7,
     fps: 60,
+    frameTimeMs: 16.6,
+    physicsMs: 0.8,
+    drawCalls: 0,
+    triangles: 0,
+    geometries: 0,
+    textures: 0,
   }))
 
   // Throttled 16Hz React HUD sync (keeps React overhead near zero!)
@@ -160,6 +231,22 @@ export function DrivingHud({
       const t = telemetryRef.current
       const now = performance.now()
       const showBanner = Boolean(t.bannerText && now < t.bannerUntilMs)
+      const worldSnap = raceEnabled ? gameWorld.getSnapshot() : null
+      const raceClone: RaceSnapshot | null = worldSnap
+        ? {
+            ...worldSnap.race,
+            sectorSplits: [...worldSnap.race.sectorSplits] as [
+              number | null,
+              number | null,
+              number | null,
+            ],
+            bestSectors: [...worldSnap.race.bestSectors] as [
+              number | null,
+              number | null,
+              number | null,
+            ],
+          }
+        : null
       setSnap({
         speedKmh: t.speedKmh,
         gear: t.gear,
@@ -188,11 +275,36 @@ export function DrivingHud({
         bestDriftScore: t.records.bestDriftScore,
         bannerText: showBanner ? t.bannerText : null,
         bannerSub: showBanner ? t.bannerSub : null,
+        surface: t.surface,
+        surfaceGrip: t.surfaceGrip,
+        surfaceRumble: t.surfaceRumble,
+        race: raceClone,
+        standings: worldSnap
+          ? worldSnap.standings.map((entry) => ({ ...entry }))
+          : [],
+        playerPosition: worldSnap?.playerPosition ?? 1,
+        totalRacers: worldSnap?.totalRacers ?? 7,
         fps: t.fps,
+        frameTimeMs: t.frameTimeMs,
+        physicsMs: t.physicsMs,
+        drawCalls: t.drawCalls,
+        triangles: t.triangles,
+        geometries: t.geometries,
+        textures: t.textures,
       })
     }, 60)
     return () => window.clearInterval(id)
-  }, [telemetryRef])
+  }, [gameWorld, raceEnabled, telemetryRef])
+
+  // Sample FPS history for profiler sparkline (every 250ms when panel is open)
+  useEffect(() => {
+    if (!perfOpen) return
+    const id = window.setInterval(() => {
+      const curFps = telemetryRef.current.fps
+      setFpsHistory((prev) => [...prev.slice(1), curFps])
+    }, 250)
+    return () => window.clearInterval(id)
+  }, [perfOpen, telemetryRef])
 
   // 60fps Live 2D Canvas Minimap drawing
   useEffect(() => {
@@ -229,37 +341,57 @@ export function DrivingHud({
             ctx.stroke()
           }
 
-          // Map roads
-          for (const road of mapMeta.roads) {
-            if (road.points.length < 2) continue
-            ctx.strokeStyle = road.color ?? '#475569'
-            ctx.lineWidth = Math.max(3, road.width * scale)
-            ctx.lineCap = 'round'
-            ctx.lineJoin = 'round'
+          if (customLevelName) {
+            // Custom GLB level local radar: centered heading indicator
+            ctx.strokeStyle = 'rgba(34, 211, 238, 0.35)'
+            ctx.lineWidth = 1.5
             ctx.beginPath()
-            road.points.forEach(([px, pz], idx) => {
-              const sx = cx + px * scale
-              const sy = cy + pz * scale
-              if (idx === 0) ctx.moveTo(sx, sy)
-              else ctx.lineTo(sx, sy)
-            })
-            if (road.closed) ctx.closePath()
+            ctx.arc(cx, cy, 48, 0, Math.PI * 2)
             ctx.stroke()
-          }
-
-          // Landmarks
-          for (const lm of mapMeta.landmarks) {
-            const sx = cx + lm.x * scale
-            const sy = cy + lm.z * scale
-            ctx.fillStyle = lm.color
             ctx.beginPath()
-            ctx.arc(sx, sy, 3.2, 0, Math.PI * 2)
-            ctx.fill()
+            ctx.arc(cx, cy, 26, 0, Math.PI * 2)
+            ctx.stroke()
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.75)'
+            ctx.font = '700 9px Inter, monospace'
+            ctx.textAlign = 'center'
+            ctx.fillText('GLB LEVEL', cx, 15)
+          } else {
+            // Map roads
+            for (const road of mapMeta.roads) {
+              if (road.points.length < 2) continue
+              ctx.strokeStyle = road.color ?? '#475569'
+              ctx.lineWidth = Math.max(3, road.width * scale)
+              ctx.lineCap = 'round'
+              ctx.lineJoin = 'round'
+              ctx.beginPath()
+              road.points.forEach(([px, pz], idx) => {
+                const sx = cx + px * scale
+                const sy = cy + pz * scale
+                if (idx === 0) ctx.moveTo(sx, sy)
+                else ctx.lineTo(sx, sy)
+              })
+              if (road.closed) ctx.closePath()
+              ctx.stroke()
+            }
+
+            // Landmarks
+            for (const lm of mapMeta.landmarks) {
+              const sx = cx + lm.x * scale
+              const sy = cy + lm.z * scale
+              ctx.fillStyle = lm.color
+              ctx.beginPath()
+              ctx.arc(sx, sy, 3.2, 0, Math.PI * 2)
+              ctx.fill()
+            }
           }
 
           // Live SU7 player arrow
-          const carSx = Math.max(8, Math.min(w - 8, cx + t.posX * scale))
-          const carSy = Math.max(8, Math.min(h - 8, cy + t.posZ * scale))
+          const carSx = customLevelName
+            ? cx
+            : Math.max(8, Math.min(w - 8, cx + t.posX * scale))
+          const carSy = customLevelName
+            ? cy
+            : Math.max(8, Math.min(h - 8, cy + t.posZ * scale))
           ctx.save()
           ctx.translate(carSx, carSy)
           // headingRad = 0 faces +X (right on minimap), positive heading turns toward -Z (up on minimap)
@@ -281,7 +413,7 @@ export function DrivingHud({
     }
     raf = window.requestAnimationFrame(draw)
     return () => window.cancelAnimationFrame(raf)
-  }, [mapMeta, telemetryRef])
+  }, [customLevelName, mapMeta, telemetryRef])
 
   const handleSelectGrade = (slug: GradeSlug) => {
     const preset = getGradePreset(slug)
@@ -298,9 +430,21 @@ export function DrivingHud({
   const regenRatio = Math.min(1, snap.regenKw / 160)
   const gDotX = Math.max(-24, Math.min(24, snap.gLat * 16))
   const gDotY = Math.max(-24, Math.min(24, -snap.gLon * 16))
+  const race = snap.race
 
   return (
     <div className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-between p-3.5 sm:p-5 select-none text-slate-100">
+      <input
+        ref={levelInputRef}
+        type="file"
+        accept=".glb,.gltf"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0]
+          if (file) onUploadLevel(file)
+          e.target.value = ''
+        }}
+      />
       {/* TOP ROW */}
       <div className="flex items-start justify-between gap-3">
         {/* Top-Left: Map & Weather Switcher */}
@@ -319,19 +463,31 @@ export function DrivingHud({
                     </span>
                   </div>
                   <div className="text-[10px] text-slate-400 truncate">
-                    {mapMeta.subtitle}
+                    {customLevelName
+                      ? '自定义 GLB 关卡 · 路面分区 + 实心碰撞'
+                      : mapMeta.subtitle}
                   </div>
                 </div>
               </div>
-              <span className="telemetry-num text-[10px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-400/30 rounded-md px-1.5 py-0.5">
-                {snap.fps} FPS
-              </span>
+              <button
+                type="button"
+                onClick={onTogglePerf}
+                className={`telemetry-num text-[10px] font-mono rounded-md px-1.5 py-0.5 border transition cursor-pointer flex items-center gap-1 shrink-0 ${
+                  perfOpen
+                    ? 'bg-emerald-500 text-slate-950 border-emerald-300 font-bold'
+                    : 'text-emerald-400 bg-emerald-500/10 border-emerald-400/30 hover:bg-emerald-500/20'
+                }`}
+                title="点击或按 F3 开启引擎性能监视器与画质档位"
+              >
+                <Activity className="w-2.5 h-2.5" />
+                <span>{snap.fps} FPS</span>
+              </button>
             </div>
 
             {/* 3 Maps */}
             <div className="grid grid-cols-3 gap-1 mt-2 pt-2 border-t border-white/10">
               {GAME_MAPS.map((m) => {
-                const active = m.id === mapId
+                const active = !customLevelName && m.id === mapId
                 return (
                   <button
                     key={m.id}
@@ -356,6 +512,46 @@ export function DrivingHud({
               })}
             </div>
 
+            {/* Custom GLB Level (LevelLoader protocol) */}
+            {customLevelName ? (
+              <div className="mt-1.5 flex items-center justify-between gap-2 rounded-lg border border-violet-400/45 bg-violet-500/15 px-2 py-1 text-[10px]">
+                <span className="truncate font-semibold text-violet-200">
+                  GLB 关卡：{customLevelName}
+                </span>
+                <button
+                  type="button"
+                  onClick={onExitCustomLevel}
+                  className="shrink-0 rounded bg-white/10 hover:bg-white/20 px-1.5 py-0.5 font-semibold text-slate-100 cursor-pointer"
+                >
+                  返回内置
+                </button>
+              </div>
+            ) : (
+              <div className="mt-1.5 flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={onLoadSampleLevel}
+                  className="flex-1 rounded-lg border border-violet-400/35 bg-violet-500/15 hover:bg-violet-500/25 px-2 py-1 text-[10px] font-semibold text-violet-200 transition cursor-pointer"
+                  title="加载示例 GLB 赛道（演示 LevelLoader 命名协议）"
+                >
+                  示例 GLB 赛道
+                </button>
+                <button
+                  type="button"
+                  onClick={() => levelInputRef.current?.click()}
+                  className="flex-1 rounded-lg border border-white/12 bg-white/6 hover:bg-white/12 px-2 py-1 text-[10px] font-semibold text-slate-200 transition cursor-pointer"
+                  title="导入外部 .glb / .gltf 赛道关卡（也可直接拖拽到画面）"
+                >
+                  导入 GLB 关卡
+                </button>
+              </div>
+            )}
+            {levelError && (
+              <div className="mt-1.5 rounded-lg border border-red-500/45 bg-red-950/70 px-2 py-1 text-[10px] text-red-200">
+                {levelError}
+              </div>
+            )}
+
             {/* 3 Weather / Time Moods */}
             <div className="grid grid-cols-3 gap-1 mt-1.5">
               {WEATHER_MOODS.map((w) => {
@@ -379,6 +575,105 @@ export function DrivingHud({
               })}
             </div>
           </div>
+
+          {/* Engine Profiler & Quality Control Overlay (F3) */}
+          {perfOpen && (
+            <div className="carbon-panel border border-emerald-400/35 rounded-2xl p-3 shadow-2xl space-y-2.5 text-[11px]">
+              <div className="flex items-center justify-between border-b border-white/10 pb-1.5">
+                <span className="font-bold text-emerald-300 flex items-center gap-1.5">
+                  <Activity className="w-3.5 h-3.5" />
+                  <span>引擎性能监视器 (F3)</span>
+                  <span
+                    className={`rounded border px-1 py-0.5 text-[8px] font-mono ${
+                      gameWorld.isWorker
+                        ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-300'
+                        : 'border-slate-400/40 bg-slate-500/20 text-slate-300'
+                    }`}
+                  >
+                    {gameWorld.isWorker ? 'SIM WORKER' : 'SIM MAIN'}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={onTogglePerf}
+                  className="p-0.5 rounded hover:bg-white/10 text-slate-400 hover:text-white cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              {/* Rolling FPS Sparkline */}
+              <div className="flex items-end gap-0.5 h-8 bg-slate-950/60 rounded-lg p-1 border border-white/8">
+                {fpsHistory.map((val, idx) => {
+                  const h = Math.max(12, Math.min(100, (val / 120) * 100))
+                  const barColor =
+                    val >= 80 ? 'bg-emerald-400' : val >= 50 ? 'bg-cyan-400' : 'bg-orange-400'
+                  return (
+                    <div
+                      key={idx}
+                      className={`flex-1 rounded-t-sm transition-all duration-150 ${barColor}`}
+                      style={{ height: `${h}%` }}
+                    />
+                  )
+                })}
+              </div>
+
+              {/* Core WebGL2 & Rapier CPU Metrics */}
+              <div className="grid grid-cols-3 gap-1.5 font-mono">
+                <div className="rounded-lg bg-white/5 px-2 py-1">
+                  <div className="text-[9px] text-slate-400">FRAME</div>
+                  <div className="text-xs font-bold text-emerald-300">{snap.frameTimeMs.toFixed(1)} ms</div>
+                </div>
+                <div className="rounded-lg bg-white/5 px-2 py-1">
+                  <div className="text-[9px] text-slate-400">PHYSICS</div>
+                  <div className="text-xs font-bold text-cyan-300">{snap.physicsMs.toFixed(2)} ms</div>
+                </div>
+                <div className="rounded-lg bg-white/5 px-2 py-1">
+                  <div className="text-[9px] text-slate-400">CALLS</div>
+                  <div className="text-xs font-bold text-sky-300">{snap.drawCalls}</div>
+                </div>
+                <div className="rounded-lg bg-white/5 px-2 py-1">
+                  <div className="text-[9px] text-slate-400">TRIS</div>
+                  <div className="text-xs font-bold text-amber-300">{formatTriangles(snap.triangles)}</div>
+                </div>
+                <div className="rounded-lg bg-white/5 px-2 py-1">
+                  <div className="text-[9px] text-slate-400">GEOM</div>
+                  <div className="text-xs font-bold text-slate-200">{snap.geometries}</div>
+                </div>
+                <div className="rounded-lg bg-white/5 px-2 py-1">
+                  <div className="text-[9px] text-slate-400">TEX</div>
+                  <div className="text-xs font-bold text-slate-200">{snap.textures}</div>
+                </div>
+              </div>
+
+              {/* Quality Preset Switcher */}
+              <div className="pt-1.5 border-t border-white/10">
+                <div className="flex items-center justify-between text-[10px] text-slate-400 mb-1.5">
+                  <span>画质档位</span>
+                  <span className="font-mono text-slate-300">{qualitySpec.desc}</span>
+                </div>
+                <div className="grid grid-cols-3 gap-1">
+                  {QUALITY_PRESETS.map((q) => {
+                    const active = q.id === qualityId
+                    return (
+                      <button
+                        key={q.id}
+                        type="button"
+                        onClick={() => onSelectQuality(q.id)}
+                        className={`rounded-lg py-1 text-[11px] font-bold border transition cursor-pointer ${
+                          active
+                            ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
+                            : 'border-white/10 bg-white/5 hover:bg-white/10 text-slate-300'
+                        }`}
+                      >
+                        {q.label}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Top-Center: Live Performance Telemetry & Drift Banner */}
@@ -415,13 +710,98 @@ export function DrivingHud({
               </div>
             </div>
             <div className="h-6 w-px bg-white/10 hidden lg:block shrink-0" />
-            <div className="text-center hidden lg:block shrink-0">
+            <div className={`text-center shrink-0 ${raceEnabled ? 'hidden' : 'hidden lg:block'}`}>
               <div className="text-[9px] uppercase tracking-wider text-slate-400">最佳漂移</div>
               <div className="telemetry-num font-bold text-amber-300">
                 {snap.bestDriftScore > 0 ? `${snap.bestDriftScore} PTS` : '--'}
               </div>
             </div>
           </div>
+
+          {/* GP Race Strip: Laps, Sectors, Position & Ghost Toggle */}
+          {raceEnabled && race && (
+            <div className="pointer-events-auto carbon-panel border border-white/12 rounded-2xl px-2.5 py-1.5 shadow-xl flex flex-col gap-1 text-[10px] whitespace-nowrap max-w-[390px]">
+              <div className="flex items-center gap-2">
+                <span className="rounded-md border border-orange-400/50 bg-orange-500/20 px-1.5 py-0.5 font-bold text-orange-200 flex items-center gap-1 shrink-0">
+                  <Flag className="w-2.5 h-2.5" />
+                  LAP {race.lap}/{race.totalLaps}
+                </span>
+                <div className="flex items-baseline gap-1 shrink-0">
+                  <span className="text-[8px] uppercase text-slate-400">
+                    {race.finished ? '完赛' : race.started ? '当前圈' : '未起跑'}
+                  </span>
+                  <span className="telemetry-num font-bold text-cyan-300">
+                    {formatLapTime(race.started ? race.lapElapsedMs : 0)}
+                  </span>
+                </div>
+                <div className="flex items-baseline gap-1 shrink-0">
+                  <span className="text-[8px] uppercase text-slate-400">最佳</span>
+                  <span className="telemetry-num font-bold text-emerald-300">
+                    {formatLapTime(race.bestLapMs)}
+                  </span>
+                </div>
+                <span className="telemetry-num font-bold text-orange-300 shrink-0">
+                  P{snap.playerPosition}/{snap.totalRacers}
+                </span>
+                <button
+                  type="button"
+                  onClick={onToggleGhost}
+                  className={`ml-auto rounded-md border px-1.5 py-0.5 text-[9px] font-bold flex items-center gap-1 transition cursor-pointer shrink-0 ${
+                    race.ghostEnabled
+                      ? 'border-cyan-400/50 bg-cyan-500/20 text-cyan-200 hover:bg-cyan-500/30'
+                      : 'border-white/10 bg-white/5 text-slate-400 hover:bg-white/10'
+                  }`}
+                  title="开关最佳圈幽灵车回放"
+                >
+                  <Ghost className="w-2.5 h-2.5" />
+                  <span>幽灵 {race.ghostEnabled ? 'ON' : 'OFF'}</span>
+                </button>
+              </div>
+              <div className="flex items-center gap-1">
+                {[0, 1, 2].map((idx) => {
+                  const split = race.sectorSplits[idx]
+                  const best = race.bestSectors[idx]
+                  const isActive =
+                    race.started && !race.finished && race.currentSector === idx + 1
+                  const value =
+                    split !== null
+                      ? formatSectorTime(split)
+                      : isActive
+                        ? formatSectorTime(race.sectorElapsedMs)
+                        : '--'
+                  const cls =
+                    split !== null
+                      ? best !== null && split <= best
+                        ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200'
+                        : 'border-amber-400/40 bg-amber-500/15 text-amber-200'
+                      : isActive
+                        ? 'border-cyan-400/50 bg-cyan-500/15 text-cyan-200'
+                        : 'border-white/10 bg-white/5 text-slate-500'
+                  return (
+                    <span
+                      key={idx}
+                      className={`rounded border px-1.5 py-0.5 font-mono text-[10px] ${cls}`}
+                    >
+                      S{idx + 1} {value}
+                    </span>
+                  )
+                })}
+                {race.lapInvalid && (
+                  <span className="ml-auto rounded border border-red-400/60 bg-red-500/20 px-1.5 py-0.5 font-bold text-red-200 shrink-0">
+                    本圈无效
+                  </span>
+                )}
+                {race.finished && (
+                  <span className="ml-auto rounded border border-amber-400/60 bg-amber-500/20 px-1.5 py-0.5 font-bold text-amber-200 shrink-0">
+                    完赛
+                  </span>
+                )}
+                {!race.started && !race.lapInvalid && (
+                  <span className="ml-auto text-[9px] text-slate-500">驶过起跑线开始计时</span>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Live Drift Combo Popup */}
           {snap.drifting && snap.driftScoreCurrent > 15 && (
@@ -546,6 +926,47 @@ export function DrivingHud({
               </button>
             ))}
           </div>
+
+          {/* GP Live Standings (AI + Player) */}
+          {raceEnabled && snap.standings.length > 0 && (
+            <div className="carbon-panel border border-white/12 rounded-xl p-2 w-56 shadow-xl">
+              <div className="flex items-center justify-between text-[9px] uppercase tracking-wider text-slate-400 mb-1 px-1">
+                <span className="flex items-center gap-1">
+                  <Flag className="w-2.5 h-2.5 text-orange-400" />
+                  实时排名 · GP 3 圈
+                </span>
+                <span className="font-mono">{snap.standings.length} CARS</span>
+              </div>
+              <div className="space-y-0.5">
+                {snap.standings.map((entry) => (
+                  <div
+                    key={entry.name}
+                    className={`flex items-center justify-between gap-2 rounded-md px-1.5 py-[3px] text-[10px] ${
+                      entry.isPlayer
+                        ? 'bg-cyan-500/15 text-cyan-100 border border-cyan-400/30'
+                        : 'text-slate-300'
+                    }`}
+                  >
+                    <span className="flex items-center gap-1.5 min-w-0">
+                      <span className="font-mono font-bold w-3 text-right shrink-0">
+                        {entry.position}
+                      </span>
+                      <span
+                        className="h-2 w-2 rounded-full shrink-0"
+                        style={{ backgroundColor: entry.color }}
+                      />
+                      <span className="truncate font-semibold">
+                        {entry.isPlayer ? '你 · SU7 Max' : entry.name}
+                      </span>
+                    </span>
+                    <span className="font-mono text-[9px] text-slate-400 shrink-0">
+                      {entry.gapText}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Quick Garage Drawer */}
           {garageOpen && (
@@ -702,6 +1123,7 @@ export function DrivingHud({
               <div className="flex justify-between"><span className="text-slate-400">切换驾驶模式</span><span className="font-mono">M</span></div>
               <div className="flex justify-between"><span className="text-slate-400">重置车辆位置</span><span className="font-mono">R</span></div>
               <div className="flex justify-between"><span className="text-slate-400">车灯 / 音效 / 车库</span><span className="font-mono">L / V / G</span></div>
+              <div className="flex justify-between"><span className="text-slate-400">性能监视与画质</span><span className="font-mono">F3</span></div>
             </div>
           )}
         </div>
@@ -715,7 +1137,7 @@ export function DrivingHud({
             <div className="flex items-center justify-between text-[10px] text-slate-300 px-1 mb-1">
               <span className="font-semibold flex items-center gap-1">
                 <Compass className="w-3 h-3 text-cyan-400" />
-                {mapMeta.name}
+                {customLevelName ? '自定义 GLB 关卡' : mapMeta.name}
               </span>
               <span className="text-[9px] text-slate-400">LIVE RADAR</span>
             </div>
@@ -786,6 +1208,27 @@ export function DrivingHud({
                 {snap.gear}
               </span>
             </div>
+          </div>
+
+          {/* Active Surface & Grip State */}
+          <div className="flex items-center justify-between gap-2 mb-2.5">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[10px] font-bold ${
+                SURFACE_SPECS[snap.surface].badgeCls
+              }`}
+            >
+              <span
+                className="h-1.5 w-1.5 rounded-full"
+                style={{ backgroundColor: SURFACE_SPECS[snap.surface].accent }}
+              />
+              {SURFACE_SPECS[snap.surface].label}
+            </span>
+            <span className="text-[10px] font-mono text-slate-400">
+              抓地 {Math.round(snap.surfaceGrip * 100)}%
+              {snap.surfaceRumble > 0.12 && (
+                <span className="ml-1.5 text-orange-300">· 路肩震动</span>
+              )}
+            </span>
           </div>
 
           {/* Speedometer + G-Force Ball */}
