@@ -16,6 +16,28 @@
 
 ---
 
+## 界面预览
+
+> 以下截图与演示视频均来自本项目本地实际运行画面。
+
+| 静态 3D 展厅 · 性能全景 | 静态 3D 展厅 · 黄金侧颜 |
+| :---: | :---: |
+| ![静态 3D 展厅性能全景](./docs/media/showroom-hero.jpg) | ![静态 3D 展厅黄金侧颜](./docs/media/showroom-side.jpg) |
+| **静态 3D 展厅 · 光环尾翼** | **4K 环绕座舱** |
+| ![静态 3D 展厅光环尾翼](./docs/media/showroom-rear.jpg) | ![4K 环绕座舱](./docs/media/showroom-cockpit.jpg) |
+| **模拟驾驶 · 追尾视角** | **模拟驾驶 · 座舱视角** |
+| ![模拟驾驶追尾视角](./docs/media/driving-chase.jpg) | ![模拟驾驶座舱视角](./docs/media/driving-cockpit.jpg) |
+
+### 模拟驾驶演示
+
+[![点击观看模拟驾驶演示视频](./docs/media/driving-demo-poster.jpg)](./docs/media/driving-demo.mp4)
+
+![模拟驾驶演示动图](./docs/media/driving-demo.gif)
+
+[▶ 点击观看 MP4 原视频（1280×720，约 6.5 秒）](./docs/media/driving-demo.mp4)
+
+---
+
 ## 功能特性
 
 ### 模拟驾驶模式（展厅一键进入）
@@ -60,6 +82,7 @@
 
 ```text
 car-model/
+├── docs/media/                 # README 展示截图、模拟驾驶 MP4 视频与 GIF 动图
 ├── public/
 │   ├── basis/                  # Basis Universal (KTX2) WASM 解码器
 │   ├── draco/                  # Draco 几何解码器
